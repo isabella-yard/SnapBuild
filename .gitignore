@@ -1,0 +1,14 @@
+# 隐私保护：严禁提交真实工程图纸缓存与本机交接文档
+tests/cs_raw.json
+tests/cs_v*_schema.json
+HANDOFF.md
+
+# 历史构建产物（最新版请通过 GitHub Releases 分发）
+dist/
+
+# 临时与系统文件
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini

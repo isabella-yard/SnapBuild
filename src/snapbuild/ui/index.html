@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>秒筑 SnapBuild · 参数建模</title>
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部双模块切换 -->
+    <header class="top-tabs">
+      <button class="tab-btn active" data-tab="house">户型</button>
+      <button class="tab-btn" data-tab="wardrobe">衣柜 <span class="badge-soon">二期</span></button>
+    </header>
+
+    <!-- 模块 1：户型参数建模 -->
+    <main id="tab-house" class="workspace active">
+      <!-- 左侧参数控制区 -->
+      <aside class="sidebar">
+        <div class="upload-group">
+          <button id="btn-upload" class="btn-outline">上传 CAD 户型</button>
+          <button id="btn-secondary-cad" class="btn-outline" disabled>恢复上次上传的图纸</button>
+          <input id="file-input" type="file" accept=".dxf,.dwg" hidden />
+        </div>
+
+        <div class="params-list">
+          <div class="param-item">
+            <div class="param-head">
+              <label for="num-floorHeight">层高</label>
+              <input id="num-floorHeight" class="num-input" type="number" min="2200" max="4500" step="50" value="2800" />
+            </div>
+            <input id="rng-floorHeight" class="slider" type="range" min="2200" max="4500" step="50" value="2800" />
+          </div>
+
+          <div class="param-item">
+            <div class="param-head">
+              <label for="num-doorHeight">门洞高</label>
+              <input id="num-doorHeight" class="num-input" type="number" min="1800" max="3000" step="50" value="2100" />
+            </div>
+            <input id="rng-doorHeight" class="slider" type="range" min="1800" max="3000" step="50" value="2100" />
+          </div>
+
+          <div class="param-item">
+            <div class="param-head">
+              <label for="num-sillHeight">窗台高</label>
+              <input id="num-sillHeight" class="num-input" type="number" min="0" max="1800" step="50" value="900" />
+            </div>
+            <input id="rng-sillHeight" class="slider" type="range" min="0" max="1800" step="50" value="900" />
+          </div>
+
+          <div class="param-item">
+            <div class="param-head">
+              <label for="num-windowHeight">窗洞高</label>
+              <input id="num-windowHeight" class="num-input" type="number" min="600" max="2800" step="50" value="1500" />
+            </div>
+            <input id="rng-windowHeight" class="slider" type="range" min="600" max="2800" step="50" value="1500" />
+          </div>
+
+          <div class="param-item">
+            <div class="param-head">
+              <label for="num-ceilingThickness">天花厚</label>
+              <input id="num-ceilingThickness" class="num-input" type="number" min="50" max="600" step="20" value="240" />
+            </div>
+            <input id="rng-ceilingThickness" class="slider" type="range" min="50" max="600" step="20" value="240" />
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <div id="status-tip" class="status-tip"></div>
+          <button id="btn-submit" class="btn-primary" disabled>载入</button>
+          <div id="shortcut-tip" class="shortcut-tip">Ctrl+Enter 载入</div>
+        </div>
+      </aside>
+
+      <!-- 右侧三维实时预览区 -->
+      <section class="viewport-card">
+        <div class="viewport-header">
+          <div id="metrics-bar" class="metrics-bar">户型预览</div>
+          <div id="edit-pill" class="edit-pill hidden">
+            <span id="edit-pill-text">正在编辑 户型方案</span>
+            <button id="btn-apply-pill" class="pill-action">应用</button>
+            <button id="btn-exit-edit" class="pill-close" title="退出回溯编辑">×</button>
+          </div>
+        </div>
+
+        <!-- 3D 画布容器 -->
+        <div id="canvas-wrap" class="canvas-wrap">
+          <div id="empty-state" class="empty-state">
+            <p class="empty-title">请上传 CAD 户型文件 (.dxf / .dwg)</p>
+            <p class="empty-sub">纯本地 0 Token 解析，原生兼容公司规范层与通用家装图层</p>
+            <button id="btn-load-sample" class="btn-sample">加载内置测试户型快速体验</button>
+          </div>
+        </div>
+
+        <!-- 右上角单体门窗覆盖编辑浮层 -->
+        <div id="opening-popover" class="opening-popover hidden">
+          <div class="popover-head">
+            <span id="popover-title" class="popover-title">门洞 1</span>
+            <button id="btn-reset-opening" class="popover-reset" title="恢复跟随全局参数">重置</button>
+          </div>
+
+          <!-- 窗型三选一：普通窗 / 落地窗 / 飘窗 -->
+          <div id="popover-wtype-row" class="popover-field hidden">
+            <div class="wtype-segment">
+              <button class="wtype-btn active" data-wtype="normal">普通窗</button>
+              <button class="wtype-btn" data-wtype="floor">落地窗</button>
+              <button class="wtype-btn" data-wtype="bay">飘窗</button>
+            </div>
+          </div>
+
+          <div id="popover-sill-row" class="popover-field hidden">
+            <div class="popover-row">
+              <span>窗台高</span>
+              <input id="pop-num-sill" class="num-input small" type="number" min="0" max="1800" step="50" value="900" />
+            </div>
+            <input id="pop-rng-sill" class="slider" type="range" min="0" max="1800" step="50" value="900" />
+          </div>
+
+          <div class="popover-field">
+            <div class="popover-row">
+              <span>洞高</span>
+              <input id="pop-num-height" class="num-input small" type="number" min="600" max="3400" step="50" value="2100" />
+            </div>
+            <input id="pop-rng-height" class="slider" type="range" min="600" max="3400" step="50" value="2100" />
+          </div>
+
+          <!-- 飘窗专属参数：飘窗深 + 朝向翻转 -->
+          <div id="popover-bay-row" class="popover-field hidden">
+            <div class="popover-row">
+              <span>飘窗深</span>
+              <input id="pop-num-bay" class="num-input small" type="number" min="300" max="1000" step="50" value="600" />
+            </div>
+            <input id="pop-rng-bay" class="slider" type="range" min="300" max="1000" step="50" value="600" />
+            <button id="btn-flip-bay" class="btn-flip-bay">翻转方向（当前：外飘）</button>
+          </div>
+        </div>
+
+        <footer class="viewport-footer">
+          拖动旋转，中键平移，滚轮缩放；空白双击复位，点击门窗或门洞可以修改参数
+        </footer>
+      </section>
+    </main>
+
+    <!-- 模块 2：衣柜（二期预留卡槽） -->
+    <main id="tab-wardrobe" class="workspace wardrobe-placeholder">
+      <div class="placeholder-box">
+        <div class="placeholder-title">参数化衣柜模块（v0.2 规划中）</div>
+        <p class="placeholder-desc">
+          二期将支持按宽 / 高 / 深、分格布局、抽屉与门板样式一键生成柜体白模，同样支持 0 Token 实时预览与选中回溯修改。
+        </p>
+        <button id="btn-back-house" class="btn-outline">返回户型参数建模</button>
+      </div>
+    </main>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="dxf_topology.js"></script>
+  <script src="preview3d.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

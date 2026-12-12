@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>秒筑 · 3D 交互空间提案</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Fullscreen 3D Viewport -->
+    <div id="viewport-wrap">
+      <div id="stage-frame">
+        <canvas id="webgl"></canvas>
+        <!-- 1:1 Perspective-Locked Real-Scene Day/Night Crossfade Overlay -->
+        <div id="render-overlay" class="hidden">
+          <img id="img-day" alt="日景实景图" />
+          <img id="img-night" alt="夜景实景图" />
+          <div id="overlay-empty-hint" class="hidden">
+            <div class="hint-card">
+              <div class="hint-badge">1:1 机位已锁定</div>
+              <h3 id="hint-space-title">待导入 Google Flow 实景图</h3>
+              <p>点击右侧 <strong>「导出 16:9 白模底图」</strong> 与 <strong>「复制 Flow 提示词」</strong>，在 Google Flow 生成日景与夜景后，直接点击下方按钮载入或拖入此画面，即可实时体验日夜零跳帧叠化。</p>
+              <div class="hint-actions">
+                <button class="btn primary" id="btn-hint-export">导出 16:9 白模底图</button>
+                <button class="btn" id="btn-hint-load-day">载入本地日景图</button>
+                <button class="btn" id="btn-hint-load-night">载入本地夜景图</button>
+                <button class="btn ghost" id="btn-hint-exit">返回白模视角</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Room Floating Labels -->
+        <div id="labels-layer"></div>
+        <!-- First-Person Crosshair / HUD -->
+        <div id="fp-hud" class="hidden">
+          <span>第一人称漫游模式 · W/A/S/D 移动 · 拖拽环顾 · 按 ESC 退出</span>
+          <button class="btn small" id="btn-exit-fp">退出第一人称</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Minimal Gallery Header -->
+    <header id="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div>
+          <div class="brand-title" id="project-title">南北通透三居室 · 3D 交互空间提案</div>
+          <div class="brand-sub" id="project-meta">房高 2800mm · 飘窗 650mm · 0 Token 纯本地几何</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="seg-group" id="stage-mode-group">
+          <button class="seg-btn" data-mode="original">原始结构</button>
+          <button class="seg-btn" data-mode="renovation">拆改对比</button>
+          <button class="seg-btn active" data-mode="final">最终布局</button>
+        </div>
+        <button class="pill-btn" id="btn-toggle-doors" title="快捷键 O">开关门</button>
+        <button class="pill-btn" id="btn-toggle-cabinets" title="高亮定制收纳">收纳柜 <span id="cab-badge">9</span></button>
+        <button class="pill-btn" id="btn-toggle-night" title="快捷键 N">白模夜景</button>
+        <button class="pill-btn accent" id="btn-toggle-fp" title="快捷键 P">第一人称漫游</button>
+        <button class="pill-btn" id="btn-reset-cam" title="鸟瞰全景">鸟瞰全景</button>
+      </div>
+    </header>
+
+    <!-- Right Collapsible Space & Flow Studio Panel -->
+    <aside id="side-panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-kicker">SPACE &amp; FLOW WORKBENCH</div>
+          <h2 id="active-view-title">全景鸟瞰 · 自由看模</h2>
+        </div>
+        <button class="icon-btn" id="btn-collapse-panel" title="折叠/展开面板">›</button>
+      </div>
+
+      <div class="panel-body">
+        <p class="view-desc" id="active-view-desc">选择下方任意空间卡片，1:1 小人将带路前往机位，支持一键俯冲叠化日夜实景图，或随时导出 16:9 白模底图对接 Google Flow。</p>
+
+        <!-- Crossfade & Alignment Controls -->
+        <section class="panel-block" id="crossfade-block">
+          <div class="block-title">
+            <span>白模 ↔ 日景 ↔ 夜景 叠化控制</span>
+            <span class="status-pill" id="render-status-pill">白模模式</span>
+          </div>
+          <div class="tri-switch">
+            <button class="tri-btn active" data-layer="model">3D 白模</button>
+            <button class="tri-btn" data-layer="day">日景实景</button>
+            <button class="tri-btn" data-layer="night">夜景实景</button>
+          </div>
+          <div class="slider-row">
+            <label>白模/实景校对透明度 <strong id="val-overlay-alpha">100%</strong></label>
+            <input type="range" id="slider-overlay-alpha" min="0" max="100" value="100" />
+          </div>
+          <div class="slider-row">
+            <label>日景 → 夜景 叠化融合 <strong id="val-night-mix">0%</strong></label>
+            <input type="range" id="slider-night-mix" min="0" max="100" value="0" />
+          </div>
+          <div class="upload-row">
+            <button class="btn small" id="btn-load-day">导入日景图</button>
+            <button class="btn small" id="btn-load-night">导入夜景图</button>
+            <input type="file" id="file-day" accept="image/*" hidden />
+            <input type="file" id="file-night" accept="image/*" hidden />
+          </div>
+        </section>
+
+        <!-- Google Flow 1:1 Base Export -->
+        <section class="panel-block">
+          <div class="block-title">
+            <span>Google Flow 1:1 透视锁死生图</span>
+          </div>
+          <div class="action-grid">
+            <button class="btn primary" id="btn-export-16x9">导出 16:9 白模底图</button>
+            <button class="btn" id="btn-lock-current">锁定当前视角为机位</button>
+          </div>
+          <div class="prompt-tabs">
+            <button class="ptab active" data-pt="day">日景提示词</button>
+            <button class="ptab" data-pt="night">夜景提示词</button>
+            <button class="btn tiny" id="btn-copy-prompt">复制提示词</button>
+          </div>
+          <textarea id="flow-prompt-box" rows="5" readonly></textarea>
+        </section>
+
+        <!-- 50/35/15 Material Recipe -->
+        <section class="panel-block">
+          <div class="block-title"><span>50 / 35 / 15 空间材质建议</span></div>
+          <div id="materials-list" class="materials-list"></div>
+        </section>
+
+        <!-- Sun & Daylight -->
+        <section class="panel-block">
+          <div class="block-title">
+            <span>南向真实日照模拟</span>
+            <strong id="val-sun-hour">14:30</strong>
+          </div>
+          <input type="range" id="slider-sun-hour" min="7" max="18" step="0.5" value="14.5" />
+        </section>
+      </div>
+    </aside>
+
+    <!-- Bottom Walkthrough & Space Cards Dock -->
+    <footer id="bottom-dock">
+      <div class="dock-left">
+        <button class="btn primary" id="btn-walkthrough">▶ 小人自动漫游</button>
+        <div class="walk-step-label" id="walk-step-label">小人待命 · 入户玄关</div>
+      </div>
+      <div class="space-cards" id="space-cards"></div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden"></div>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,2132 @@
+{
+  "meta": {
+    "title": "南北通透三居室 · 3D 交互空间提案",
+    "generatedAt": "2026-12-12T09:42:18.243Z",
+    "parseTimeMs": 347,
+    "ceilingHeight": 2800,
+    "bayWindowSill": 650,
+    "engine": "SnapBuild v0.3.1 (4-decimal exact)",
+    "grossArea": 102.17,
+    "netArea": 85.13,
+    "bounds": {
+      "w": 13378.9,
+      "h": 9199
+    },
+    "stats": {
+      "origWallCount": 10,
+      "keptWallCount": 10,
+      "addedWallCount": 1,
+      "demolishedWallCount": 0,
+      "doorCount": 6,
+      "windowCount": 7,
+      "cabinetCount": 9,
+      "furnitureCount": 45,
+      "roomCount": 10
+    }
+  },
+  "outerPolygon": [
+    [
+      9338.9,
+      0
+    ],
+    [
+      11918.9,
+      0
+    ],
+    [
+      11918.9,
+      6340
+    ],
+    [
+      13378.9,
+      6340
+    ],
+    [
+      13378.9,
+      9170
+    ],
+    [
+      9828,
+      9199
+    ],
+    [
+      0,
+      9199
+    ],
+    [
+      0,
+      6129
+    ],
+    [
+      1671.7,
+      6129
+    ],
+    [
+      1671.7,
+      25
+    ],
+    [
+      8088.9,
+      25
+    ],
+    [
+      8088.9,
+      820
+    ],
+    [
+      9338.9,
+      820
+    ]
+  ],
+  "walls": {
+    "original": [
+      [
+        [
+          4540,
+          8959
+        ],
+        [
+          8797,
+          8959
+        ],
+        [
+          8797,
+          9199
+        ],
+        [
+          0,
+          9199
+        ],
+        [
+          0,
+          6129
+        ],
+        [
+          460,
+          6129
+        ],
+        [
+          460,
+          6369
+        ],
+        [
+          240,
+          6369
+        ],
+        [
+          240,
+          8959
+        ],
+        [
+          4340,
+          8959
+        ],
+        [
+          4340,
+          7454
+        ],
+        [
+          4740,
+          7454
+        ],
+        [
+          4740,
+          7304
+        ],
+        [
+          4940,
+          7304
+        ],
+        [
+          4940,
+          7659
+        ],
+        [
+          4540,
+          7659
+        ]
+      ],
+      [
+        [
+          4940,
+          6514
+        ],
+        [
+          4740,
+          6514
+        ],
+        [
+          4740,
+          6369
+        ],
+        [
+          1596.9,
+          6369
+        ],
+        [
+          1596.9,
+          6129
+        ],
+        [
+          3555,
+          6129
+        ],
+        [
+          3555,
+          5379
+        ],
+        [
+          3655,
+          5379
+        ],
+        [
+          3655,
+          6129
+        ],
+        [
+          4835,
+          6129
+        ],
+        [
+          4835,
+          5415
+        ],
+        [
+          4940,
+          5415
+        ]
+      ],
+      [
+        [
+          1671.7,
+          6129
+        ],
+        [
+          1671.7,
+          5634.8
+        ],
+        [
+          1955,
+          5634.8
+        ],
+        [
+          1955,
+          6129
+        ]
+      ],
+      [
+        [
+          4940,
+          4565
+        ],
+        [
+          4600,
+          4565
+        ],
+        [
+          4600.7,
+          4365
+        ],
+        [
+          4700.7,
+          4365
+        ],
+        [
+          4711.7,
+          1065
+        ],
+        [
+          4311.7,
+          1065
+        ],
+        [
+          4311.7,
+          865
+        ],
+        [
+          4711.7,
+          865
+        ],
+        [
+          4711.7,
+          265
+        ],
+        [
+          4201.7,
+          265
+        ],
+        [
+          4201.7,
+          25
+        ],
+        [
+          5028.9,
+          25
+        ],
+        [
+          5028.9,
+          265
+        ],
+        [
+          4940,
+          265.2
+        ]
+      ],
+      [
+        [
+          3730,
+          4565
+        ],
+        [
+          3655,
+          4565
+        ],
+        [
+          3655,
+          4625
+        ],
+        [
+          3555,
+          4625
+        ],
+        [
+          3555,
+          4565
+        ],
+        [
+          1955,
+          4565
+        ],
+        [
+          1955,
+          4725.8
+        ],
+        [
+          1671.7,
+          4725.8
+        ],
+        [
+          1671.7,
+          25
+        ],
+        [
+          2411.7,
+          25
+        ],
+        [
+          2411.7,
+          265
+        ],
+        [
+          1911.7,
+          265
+        ],
+        [
+          1911.7,
+          865
+        ],
+        [
+          2311.7,
+          865
+        ],
+        [
+          2311.7,
+          1065
+        ],
+        [
+          1911.7,
+          1065
+        ],
+        [
+          1911.7,
+          4365
+        ],
+        [
+          3730.7,
+          4365
+        ]
+      ],
+      [
+        [
+          7848.9,
+          25
+        ],
+        [
+          8088.9,
+          25
+        ],
+        [
+          8088.9,
+          820
+        ],
+        [
+          9338.9,
+          820
+        ],
+        [
+          9338.9,
+          0
+        ],
+        [
+          9678.9,
+          0
+        ],
+        [
+          9678.9,
+          240
+        ],
+        [
+          9578.9,
+          240
+        ],
+        [
+          9578.9,
+          1060
+        ],
+        [
+          8578.9,
+          1060
+        ],
+        [
+          8578.9,
+          5405
+        ],
+        [
+          8338.9,
+          5405
+        ],
+        [
+          8338.9,
+          1060
+        ],
+        [
+          7848.9,
+          1060
+        ]
+      ],
+      [
+        [
+          11128.9,
+          860
+        ],
+        [
+          11678.9,
+          860
+        ],
+        [
+          11678.9,
+          360
+        ],
+        [
+          11128.9,
+          360
+        ],
+        [
+          11128.9,
+          0
+        ],
+        [
+          11918.9,
+          0
+        ],
+        [
+          11918.9,
+          5035
+        ],
+        [
+          11678.9,
+          5035
+        ],
+        [
+          11678.9,
+          4415
+        ],
+        [
+          10228.9,
+          4415
+        ],
+        [
+          10228.9,
+          4315
+        ],
+        [
+          9678.9,
+          4315
+        ],
+        [
+          9678.9,
+          4305
+        ],
+        [
+          11688.9,
+          4305
+        ],
+        [
+          11688.9,
+          1060
+        ],
+        [
+          11128.9,
+          1060
+        ]
+      ],
+      [
+        [
+          9678.9,
+          5660.2
+        ],
+        [
+          9778.9,
+          5660.2
+        ],
+        [
+          9778.9,
+          6375
+        ],
+        [
+          11678.9,
+          6375
+        ],
+        [
+          11678.9,
+          5925
+        ],
+        [
+          11918.9,
+          5925
+        ],
+        [
+          11918.9,
+          6340
+        ],
+        [
+          12018.9,
+          6340
+        ],
+        [
+          12018.9,
+          6580
+        ],
+        [
+          8338.9,
+          6580
+        ],
+        [
+          8338.9,
+          6275
+        ],
+        [
+          8578.9,
+          6275
+        ],
+        [
+          8578.9,
+          6375
+        ],
+        [
+          9678.9,
+          6375
+        ]
+      ],
+      [
+        [
+          10228.9,
+          4335
+        ],
+        [
+          9678.9,
+          4335
+        ],
+        [
+          9678.9,
+          4315
+        ],
+        [
+          10228.9,
+          4315
+        ]
+      ],
+      [
+        [
+          13138.9,
+          6580
+        ],
+        [
+          12878.9,
+          6580
+        ],
+        [
+          12878.9,
+          6340
+        ],
+        [
+          13378.9,
+          6340
+        ],
+        [
+          13378.9,
+          9170
+        ],
+        [
+          9790.9,
+          9170
+        ],
+        [
+          9790.9,
+          8959
+        ],
+        [
+          10138.9,
+          8959
+        ],
+        [
+          10138.9,
+          8330
+        ],
+        [
+          10338.9,
+          8330
+        ],
+        [
+          10338.9,
+          8930
+        ],
+        [
+          13138.9,
+          8930
+        ]
+      ]
+    ],
+    "kept": [
+      [
+        [
+          4540,
+          8959
+        ],
+        [
+          8797,
+          8959
+        ],
+        [
+          8797,
+          9199
+        ],
+        [
+          0,
+          9199
+        ],
+        [
+          0,
+          6129
+        ],
+        [
+          460,
+          6129
+        ],
+        [
+          460,
+          6369
+        ],
+        [
+          240,
+          6369
+        ],
+        [
+          240,
+          8959
+        ],
+        [
+          4340,
+          8959
+        ],
+        [
+          4340,
+          7454
+        ],
+        [
+          4740,
+          7454
+        ],
+        [
+          4740,
+          7304
+        ],
+        [
+          4940,
+          7304
+        ],
+        [
+          4940,
+          7659
+        ],
+        [
+          4540,
+          7659
+        ]
+      ],
+      [
+        [
+          4940,
+          6514
+        ],
+        [
+          4740,
+          6514
+        ],
+        [
+          4740,
+          6369
+        ],
+        [
+          1596.9,
+          6369
+        ],
+        [
+          1596.9,
+          6129
+        ],
+        [
+          3555,
+          6129
+        ],
+        [
+          3555,
+          5379
+        ],
+        [
+          3655,
+          5379
+        ],
+        [
+          3655,
+          6129
+        ],
+        [
+          4835,
+          6129
+        ],
+        [
+          4835,
+          5415
+        ],
+        [
+          4940,
+          5415
+        ]
+      ],
+      [
+        [
+          1671.7,
+          6129
+        ],
+        [
+          1671.7,
+          5634.8
+        ],
+        [
+          1955,
+          5634.8
+        ],
+        [
+          1955,
+          6129
+        ]
+      ],
+      [
+        [
+          4940,
+          4565
+        ],
+        [
+          4600,
+          4565
+        ],
+        [
+          4600.7,
+          4365
+        ],
+        [
+          4700.7,
+          4365
+        ],
+        [
+          4711.7,
+          1065
+        ],
+        [
+          4311.7,
+          1065
+        ],
+        [
+          4311.7,
+          865
+        ],
+        [
+          4711.7,
+          865
+        ],
+        [
+          4711.7,
+          265
+        ],
+        [
+          4201.7,
+          265
+        ],
+        [
+          4201.7,
+          25
+        ],
+        [
+          5028.9,
+          25
+        ],
+        [
+          5028.9,
+          265
+        ],
+        [
+          4940,
+          265.2
+        ]
+      ],
+      [
+        [
+          3730,
+          4565
+        ],
+        [
+          3655,
+          4565
+        ],
+        [
+          3655,
+          4625
+        ],
+        [
+          3555,
+          4625
+        ],
+        [
+          3555,
+          4565
+        ],
+        [
+          1955,
+          4565
+        ],
+        [
+          1955,
+          4725.8
+        ],
+        [
+          1671.7,
+          4725.8
+        ],
+        [
+          1671.7,
+          25
+        ],
+        [
+          2411.7,
+          25
+        ],
+        [
+          2411.7,
+          265
+        ],
+        [
+          1911.7,
+          265
+        ],
+        [
+          1911.7,
+          865
+        ],
+        [
+          2311.7,
+          865
+        ],
+        [
+          2311.7,
+          1065
+        ],
+        [
+          1911.7,
+          1065
+        ],
+        [
+          1911.7,
+          4365
+        ],
+        [
+          3730.7,
+          4365
+        ]
+      ],
+      [
+        [
+          7848.9,
+          25
+        ],
+        [
+          8088.9,
+          25
+        ],
+        [
+          8088.9,
+          820
+        ],
+        [
+          9338.9,
+          820
+        ],
+        [
+          9338.9,
+          0
+        ],
+        [
+          9678.9,
+          0
+        ],
+        [
+          9678.9,
+          240
+        ],
+        [
+          9578.9,
+          240
+        ],
+        [
+          9578.9,
+          1060
+        ],
+        [
+          8578.9,
+          1060
+        ],
+        [
+          8578.9,
+          5405
+        ],
+        [
+          8338.9,
+          5405
+        ],
+        [
+          8338.9,
+          1060
+        ],
+        [
+          7848.9,
+          1060
+        ]
+      ],
+      [
+        [
+          11128.9,
+          860
+        ],
+        [
+          11678.9,
+          860
+        ],
+        [
+          11678.9,
+          360
+        ],
+        [
+          11128.9,
+          360
+        ],
+        [
+          11128.9,
+          0
+        ],
+        [
+          11918.9,
+          0
+        ],
+        [
+          11918.9,
+          5035
+        ],
+        [
+          11678.9,
+          5035
+        ],
+        [
+          11678.9,
+          4415
+        ],
+        [
+          10228.9,
+          4415
+        ],
+        [
+          10228.9,
+          4315
+        ],
+        [
+          9678.9,
+          4315
+        ],
+        [
+          9678.9,
+          4305
+        ],
+        [
+          11688.9,
+          4305
+        ],
+        [
+          11688.9,
+          1060
+        ],
+        [
+          11128.9,
+          1060
+        ]
+      ],
+      [
+        [
+          9678.9,
+          5660.2
+        ],
+        [
+          9778.9,
+          5660.2
+        ],
+        [
+          9778.9,
+          6375
+        ],
+        [
+          11678.9,
+          6375
+        ],
+        [
+          11678.9,
+          5925
+        ],
+        [
+          11918.9,
+          5925
+        ],
+        [
+          11918.9,
+          6340
+        ],
+        [
+          12018.9,
+          6340
+        ],
+        [
+          12018.9,
+          6580
+        ],
+        [
+          8338.9,
+          6580
+        ],
+        [
+          8338.9,
+          6275
+        ],
+        [
+          8578.9,
+          6275
+        ],
+        [
+          8578.9,
+          6375
+        ],
+        [
+          9678.9,
+          6375
+        ]
+      ],
+      [
+        [
+          10228.9,
+          4335
+        ],
+        [
+          9678.9,
+          4335
+        ],
+        [
+          9678.9,
+          4315
+        ],
+        [
+          10228.9,
+          4315
+        ]
+      ],
+      [
+        [
+          13138.9,
+          6580
+        ],
+        [
+          12878.9,
+          6580
+        ],
+        [
+          12878.9,
+          6340
+        ],
+        [
+          13378.9,
+          6340
+        ],
+        [
+          13378.9,
+          9170
+        ],
+        [
+          9790.9,
+          9170
+        ],
+        [
+          9790.9,
+          8959
+        ],
+        [
+          10138.9,
+          8959
+        ],
+        [
+          10138.9,
+          8330
+        ],
+        [
+          10338.9,
+          8330
+        ],
+        [
+          10338.9,
+          8930
+        ],
+        [
+          13138.9,
+          8930
+        ]
+      ]
+    ],
+    "added": [
+      [
+        [
+          10308.9,
+          4415
+        ],
+        [
+          10308.9,
+          4960.2
+        ],
+        [
+          9678.9,
+          4960.2
+        ],
+        [
+          9678.9,
+          4880.2
+        ],
+        [
+          10228.9,
+          4880.2
+        ],
+        [
+          10228.9,
+          4415
+        ]
+      ]
+    ],
+    "demolished": []
+  },
+  "doors": [
+    {
+      "id": "door_1",
+      "kind": "swing",
+      "cx": 4840,
+      "cy": 6909,
+      "width": 790,
+      "thickness": 200,
+      "angle": 1.570796,
+      "height": 2150,
+      "hingeEnd": -1,
+      "swingSign": 1
+    },
+    {
+      "id": "door_2",
+      "kind": "swing",
+      "cx": 3605,
+      "cy": 5002,
+      "width": 754,
+      "thickness": 100,
+      "angle": 1.570796,
+      "height": 2150,
+      "hingeEnd": -1,
+      "swingSign": 1
+    },
+    {
+      "id": "door_3",
+      "kind": "swing",
+      "cx": 8458.9,
+      "cy": 5840,
+      "width": 870,
+      "thickness": 240,
+      "angle": 1.570796,
+      "height": 2150,
+      "hingeEnd": 1,
+      "swingSign": 1
+    },
+    {
+      "id": "door_4",
+      "kind": "swing",
+      "cx": 9293.95,
+      "cy": 9079,
+      "width": 993.9,
+      "thickness": 240,
+      "angle": 0,
+      "height": 2150,
+      "hingeEnd": 1,
+      "swingSign": -1
+    },
+    {
+      "id": "door_5",
+      "kind": "swing",
+      "cx": 4165.35,
+      "cy": 4465,
+      "width": 870,
+      "thickness": 200.0012,
+      "angle": 0,
+      "height": 2150,
+      "hingeEnd": 1,
+      "swingSign": 1
+    },
+    {
+      "id": "door_slide_1",
+      "kind": "sliding",
+      "cx": 10238.9,
+      "cy": 7455,
+      "width": 1750,
+      "thickness": 200,
+      "angle": 1.5707963267948966,
+      "height": 2200,
+      "leaves": 3,
+      "orientation": "V"
+    }
+  ],
+  "windows": [
+    {
+      "id": "win_1",
+      "kind": "floor",
+      "cx": 6438.8709,
+      "cy": 145,
+      "width": 2820.003,
+      "thickness": 240,
+      "angle": 0,
+      "outwardSign": -1,
+      "sill": 0,
+      "height": 2550
+    },
+    {
+      "id": "win_2",
+      "kind": "bay",
+      "cx": 10403.9,
+      "cy": 120,
+      "width": 1450,
+      "thickness": 240,
+      "angle": 0,
+      "outwardSign": -1,
+      "sill": 650,
+      "height": 1800
+    },
+    {
+      "id": "win_3",
+      "kind": "normal",
+      "cx": 1813.35,
+      "cy": 5180.3,
+      "width": 909,
+      "thickness": 283.3,
+      "angle": 1.570796,
+      "outwardSign": 1,
+      "sill": 1150,
+      "height": 1100
+    },
+    {
+      "id": "win_4",
+      "kind": "normal",
+      "cx": 1028.45,
+      "cy": 6249,
+      "width": 1136.9,
+      "thickness": 240,
+      "angle": 0,
+      "outwardSign": -1,
+      "sill": 950,
+      "height": 1450
+    },
+    {
+      "id": "win_5",
+      "kind": "bay",
+      "cx": 3306.7,
+      "cy": 145,
+      "width": 1790,
+      "thickness": 240,
+      "angle": 0,
+      "outwardSign": -1,
+      "sill": 650,
+      "height": 1800
+    },
+    {
+      "id": "win_6",
+      "kind": "normal",
+      "cx": 12448.9,
+      "cy": 6460,
+      "width": 860,
+      "thickness": 240,
+      "angle": 0,
+      "outwardSign": -1,
+      "sill": 1150,
+      "height": 1100
+    },
+    {
+      "id": "win_7",
+      "kind": "normal",
+      "cx": 11798.9,
+      "cy": 5480,
+      "width": 890,
+      "thickness": 240,
+      "angle": 1.570796,
+      "outwardSign": -1,
+      "sill": 1150,
+      "height": 1100
+    }
+  ],
+  "cabinets": [
+    {
+      "id": "cab_1",
+      "name": "通顶衣柜",
+      "x": 240,
+      "y": 8359,
+      "w": 4100,
+      "d": 600,
+      "baseZ": 0,
+      "height": 2750
+    },
+    {
+      "id": "cab_2",
+      "name": "飘窗侧柜",
+      "x": 11129,
+      "y": 360,
+      "w": 550,
+      "d": 495,
+      "baseZ": 0,
+      "height": 2750
+    },
+    {
+      "id": "cab_3",
+      "name": "次净衣区",
+      "x": 9679,
+      "y": 4305,
+      "w": 550,
+      "d": 575,
+      "baseZ": 0,
+      "height": 2750
+    },
+    {
+      "id": "cab_4",
+      "name": "飘窗侧柜",
+      "x": 4312,
+      "y": 265,
+      "w": 400,
+      "d": 590,
+      "baseZ": 0,
+      "height": 2750
+    },
+    {
+      "id": "cab_5",
+      "name": "飘窗侧柜",
+      "x": 1912,
+      "y": 265,
+      "w": 400,
+      "d": 590,
+      "baseZ": 0,
+      "height": 2750
+    },
+    {
+      "id": "cab_6",
+      "name": "通顶衣柜",
+      "x": 1912,
+      "y": 3765,
+      "w": 1810,
+      "d": 600,
+      "baseZ": 0,
+      "height": 2750
+    },
+    {
+      "id": "cab_7",
+      "name": "餐厅边柜",
+      "x": 4540,
+      "y": 7659,
+      "w": 400,
+      "d": 1300,
+      "baseZ": 0,
+      "height": 2750
+    },
+    {
+      "id": "cab_8",
+      "name": "阳台收纳高柜",
+      "x": 4940,
+      "y": 415,
+      "w": 358,
+      "d": 945,
+      "baseZ": 0,
+      "height": 2750
+    },
+    {
+      "id": "cab_9",
+      "name": "高柜",
+      "x": 10339,
+      "y": 8330,
+      "w": 1030,
+      "d": 600,
+      "baseZ": 0,
+      "height": 2750
+    }
+  ],
+  "furniture": [
+    {
+      "id": "toilet_1",
+      "type": "toilet",
+      "name": "马桶",
+      "x": 2902,
+      "y": 5389,
+      "w": 453,
+      "d": 740,
+      "rot": 0
+    },
+    {
+      "id": "toilet_2",
+      "type": "toilet",
+      "name": "马桶",
+      "x": 9949,
+      "y": 5613,
+      "w": 453,
+      "d": 740,
+      "rot": 0
+    },
+    {
+      "id": "shower_3",
+      "type": "shower",
+      "name": "淋浴区",
+      "x": 10606,
+      "y": 5877,
+      "w": 544,
+      "d": 498,
+      "rot": 270.0000000000002
+    },
+    {
+      "id": "sink_4",
+      "type": "sink",
+      "name": "厨房水槽",
+      "x": 11813,
+      "y": 6603,
+      "w": 681,
+      "d": 522
+    },
+    {
+      "id": "fridge_5",
+      "type": "fridge",
+      "name": "冰箱",
+      "x": 10354,
+      "y": 6610,
+      "w": 851,
+      "d": 626,
+      "height": 1850
+    },
+    {
+      "id": "sofa_6",
+      "type": "sofa",
+      "name": "三人沙发",
+      "x": 7489,
+      "y": 1823,
+      "w": 851,
+      "d": 2239,
+      "facing": "W"
+    },
+    {
+      "id": "chair_7",
+      "type": "chair",
+      "name": "椅",
+      "cx": 2466,
+      "cy": 7125,
+      "w": 480,
+      "d": 480,
+      "rot": 233.2030286357491
+    },
+    {
+      "id": "chair_8",
+      "type": "chair",
+      "name": "椅",
+      "cx": 5958,
+      "cy": 8327,
+      "w": 480,
+      "d": 480,
+      "rot": 135.1353222725285
+    },
+    {
+      "id": "chair_9",
+      "type": "chair",
+      "name": "椅",
+      "cx": 6892,
+      "cy": 8327,
+      "w": 480,
+      "d": 480,
+      "rot": 224.8646777274714
+    },
+    {
+      "id": "chair_10",
+      "type": "chair",
+      "name": "椅",
+      "cx": 5958,
+      "cy": 7395,
+      "w": 480,
+      "d": 480,
+      "rot": 44.86467772747141
+    },
+    {
+      "id": "chair_11",
+      "type": "chair",
+      "name": "椅",
+      "cx": 6892,
+      "cy": 7395,
+      "w": 480,
+      "d": 480,
+      "rot": 315.1353222725286
+    },
+    {
+      "id": "stove_12",
+      "type": "stove",
+      "name": "燃气灶",
+      "x": 11617,
+      "y": 8374,
+      "w": 800,
+      "d": 500
+    },
+    {
+      "id": "plant_13",
+      "type": "plant",
+      "name": "绿植",
+      "cx": 7546,
+      "cy": 722,
+      "r": 303,
+      "tall": true
+    },
+    {
+      "id": "plant_14",
+      "type": "plant",
+      "name": "绿植",
+      "cx": 6421,
+      "cy": 7863,
+      "r": 145,
+      "tall": false
+    },
+    {
+      "id": "chair_15",
+      "type": "chair",
+      "name": "椅",
+      "cx": 1209,
+      "cy": 7604,
+      "w": 480,
+      "d": 480,
+      "rot": 180
+    },
+    {
+      "id": "plant_16",
+      "type": "plant",
+      "name": "绿植",
+      "cx": 8095,
+      "cy": 4895,
+      "r": 145,
+      "tall": false
+    },
+    {
+      "id": "mobile_tv_17",
+      "type": "mobile_tv",
+      "name": "移动电视",
+      "cx": 5443,
+      "cy": 1820,
+      "w": 1250,
+      "d": 180,
+      "rot": 24.10194380161687
+    },
+    {
+      "id": "plant_18",
+      "type": "plant",
+      "name": "绿植",
+      "cx": 5122,
+      "cy": 4172,
+      "r": 145,
+      "tall": false
+    },
+    {
+      "id": "shower_19",
+      "type": "shower",
+      "name": "淋浴区",
+      "x": 2126,
+      "y": 4595,
+      "w": 544,
+      "d": 498,
+      "rot": 269.9999999999998
+    },
+    {
+      "id": "plant_20",
+      "type": "plant",
+      "name": "绿植",
+      "cx": 9248,
+      "cy": 6800,
+      "r": 145,
+      "tall": false
+    },
+    {
+      "id": "dining_table_1",
+      "type": "round_table",
+      "name": "圆餐桌",
+      "cx": 6425,
+      "cy": 7861,
+      "r": 450,
+      "height": 750
+    },
+    {
+      "id": "dining_table_2",
+      "type": "round_table",
+      "name": "圆餐桌",
+      "cx": 6425,
+      "cy": 7861,
+      "r": 440,
+      "height": 750
+    },
+    {
+      "id": "ac_1",
+      "type": "ac_cylinder",
+      "name": "立式空调",
+      "cx": 7669,
+      "cy": 734,
+      "r": 154,
+      "height": 1750
+    },
+    {
+      "id": "rug_living",
+      "type": "rug",
+      "name": "客厅地毯",
+      "x": 5889,
+      "y": 1473,
+      "w": 2450,
+      "d": 3100
+    },
+    {
+      "id": "coffee_1",
+      "type": "coffee_table",
+      "name": "主茶几",
+      "x": 6469,
+      "y": 2443,
+      "w": 680,
+      "d": 680,
+      "height": 380
+    },
+    {
+      "id": "coffee_2",
+      "type": "coffee_table",
+      "name": "副茶几",
+      "x": 6249,
+      "y": 2973,
+      "w": 560,
+      "d": 560,
+      "height": 430
+    },
+    {
+      "id": "credenza_ne",
+      "type": "low_cabinet",
+      "name": "客厅边柜",
+      "x": 7909,
+      "y": 4082,
+      "w": 420,
+      "d": 1200,
+      "height": 850
+    },
+    {
+      "id": "credenza_w",
+      "type": "low_cabinet",
+      "name": "客厅西边柜",
+      "x": 4940,
+      "y": 3223,
+      "w": 350,
+      "d": 1200,
+      "height": 820
+    },
+    {
+      "id": "entry_console",
+      "type": "low_cabinet",
+      "name": "玄关端景柜",
+      "x": 8438,
+      "y": 6580,
+      "w": 1652,
+      "d": 400,
+      "height": 860
+    },
+    {
+      "id": "bed_master",
+      "type": "bed",
+      "name": "主卧双人床",
+      "x": 9589,
+      "y": 1907,
+      "w": 2100,
+      "d": 1800,
+      "headSide": "E"
+    },
+    {
+      "id": "ns_m1",
+      "type": "nightstand",
+      "name": "主卧床头柜",
+      "x": 11189,
+      "y": 3747,
+      "w": 480,
+      "d": 450,
+      "height": 520
+    },
+    {
+      "id": "ns_m2",
+      "type": "nightstand",
+      "name": "主卧床头柜",
+      "x": 11189,
+      "y": 1417,
+      "w": 480,
+      "d": 450,
+      "height": 520
+    },
+    {
+      "id": "rug_master",
+      "type": "rug",
+      "name": "主卧地毯",
+      "x": 9139,
+      "y": 1457,
+      "w": 2300,
+      "d": 2700
+    },
+    {
+      "id": "bed_second",
+      "type": "bed",
+      "name": "次卧双人床",
+      "x": 1922,
+      "y": 1702,
+      "w": 1950,
+      "d": 1500,
+      "headSide": "W"
+    },
+    {
+      "id": "ns_s1",
+      "type": "nightstand",
+      "name": "次卧床头柜",
+      "x": 1922,
+      "y": 3222,
+      "w": 450,
+      "d": 430,
+      "height": 520
+    },
+    {
+      "id": "desk_second",
+      "type": "desk",
+      "name": "次卧书桌",
+      "x": 1922,
+      "y": 1075,
+      "w": 550,
+      "d": 1050,
+      "height": 750
+    },
+    {
+      "id": "desk_study_w",
+      "type": "desk",
+      "name": "书房转角书桌(西)",
+      "x": 840,
+      "y": 6950,
+      "w": 620,
+      "d": 1850,
+      "height": 750
+    },
+    {
+      "id": "desk_study_s",
+      "type": "desk",
+      "name": "书房转角书桌(南)",
+      "x": 840,
+      "y": 6380,
+      "w": 2320,
+      "d": 600,
+      "height": 750
+    },
+    {
+      "id": "study_lowcab",
+      "type": "low_cabinet",
+      "name": "书房矮柜",
+      "x": 3180,
+      "y": 6380,
+      "w": 380,
+      "d": 580,
+      "height": 750
+    },
+    {
+      "id": "kit_n",
+      "type": "counter",
+      "name": "厨房灶台柜",
+      "x": 11380,
+      "y": 8360,
+      "w": 1740,
+      "d": 580,
+      "height": 850
+    },
+    {
+      "id": "kit_e",
+      "type": "counter",
+      "name": "厨房东操作台",
+      "x": 12520,
+      "y": 6620,
+      "w": 600,
+      "d": 1760,
+      "height": 850
+    },
+    {
+      "id": "kit_s",
+      "type": "counter",
+      "name": "厨房水槽柜",
+      "x": 11260,
+      "y": 6620,
+      "w": 1280,
+      "d": 600,
+      "height": 850
+    },
+    {
+      "id": "washer_1",
+      "type": "washer",
+      "name": "洗衣机",
+      "x": 3680,
+      "y": 5470,
+      "w": 600,
+      "d": 620,
+      "height": 850
+    },
+    {
+      "id": "vanity_guest",
+      "type": "vanity",
+      "name": "客卫洗面台",
+      "x": 4290,
+      "y": 5470,
+      "w": 540,
+      "d": 620,
+      "height": 840
+    },
+    {
+      "id": "vanity_master",
+      "type": "vanity",
+      "name": "主卫洗面台",
+      "x": 10310,
+      "y": 4410,
+      "w": 1350,
+      "d": 540,
+      "height": 840
+    }
+  ],
+  "rooms": [
+    {
+      "name": "餐厅",
+      "x": 6271,
+      "y": 6749
+    },
+    {
+      "name": "玄关",
+      "x": 8993,
+      "y": 7782
+    },
+    {
+      "name": "厨房",
+      "x": 11439,
+      "y": 7654
+    },
+    {
+      "name": "主卫",
+      "x": 10563,
+      "y": 5474
+    },
+    {
+      "name": "客卫",
+      "x": 3899,
+      "y": 5192
+    },
+    {
+      "name": "阳台",
+      "x": 6171,
+      "y": 665
+    },
+    {
+      "name": "次卧",
+      "x": 3938,
+      "y": 2453
+    },
+    {
+      "name": "客厅",
+      "x": 6175,
+      "y": 3729
+    },
+    {
+      "name": "主卧",
+      "x": 9184,
+      "y": 2406
+    },
+    {
+      "name": "衣帽间/书房",
+      "x": 2659,
+      "y": 7581
+    }
+  ],
+  "walkthroughPath": [
+    {
+      "name": "入户玄关",
+      "x": 9300,
+      "y": 8300,
+      "look": [
+        7200,
+        7400
+      ]
+    },
+    {
+      "name": "餐厅中心",
+      "x": 6450,
+      "y": 7300,
+      "look": [
+        6450,
+        3200
+      ]
+    },
+    {
+      "name": "客厅全景",
+      "x": 6250,
+      "y": 5000,
+      "look": [
+        6550,
+        1400
+      ]
+    },
+    {
+      "name": "南阳台采光",
+      "x": 6400,
+      "y": 1750,
+      "look": [
+        6400,
+        5600
+      ]
+    },
+    {
+      "name": "公区过道",
+      "x": 7500,
+      "y": 6500,
+      "look": [
+        9200,
+        6200
+      ]
+    },
+    {
+      "name": "主卧套间",
+      "x": 9000,
+      "y": 5300,
+      "look": [
+        10400,
+        1800
+      ]
+    },
+    {
+      "name": "客餐厅回廊",
+      "x": 6200,
+      "y": 7100,
+      "look": [
+        4200,
+        7100
+      ]
+    },
+    {
+      "name": "衣帽间/书房",
+      "x": 4100,
+      "y": 7150,
+      "look": [
+        1800,
+        7800
+      ]
+    }
+  ],
+  "heroViews": [
+    {
+      "id": "living_dining",
+      "title": "客餐厅大横贯 · 移动电视与南阳台",
+      "subtitle": "从北向南贯通视角，展示圆形餐区、东侧直排沙发、西侧斜摆移动电视与南向落地纱帘采光",
+      "avatarPos": [
+        6250,
+        6950
+      ],
+      "eye": [
+        6250,
+        6950,
+        1450
+      ],
+      "lookAt": [
+        6650,
+        1400,
+        1180
+      ],
+      "fov": 54,
+      "dayImage": "renders/living_dining_day.jpg",
+      "nightImage": "renders/living_dining_night.jpg",
+      "materials": [
+        {
+          "ratio": "50%",
+          "label": "墙顶地壳体",
+          "desc": "奶油白微水泥墙顶 + 蜜糖樱桃木窗帘盒/半高护墙 + 田字拼原木地板"
+        },
+        {
+          "ratio": "35%",
+          "label": "主家具软装",
+          "desc": "深普鲁士蓝圆润沙发 + 蜜糖木套奶油白门板边柜 + 砖红流苏编织地毯"
+        },
+        {
+          "ratio": "15%",
+          "label": "点睛氛围",
+          "desc": "包豪斯镀铬轮式木抽屉移动电视 + 铁锈红壁灯 + 现代抽象画与橄榄树"
+        }
+      ],
+      "flowPromptDay": "Interior architectural photography, strictly preserving exact 1:1 perspective, walls, openings, floor-to-ceiling south balcony window straight ahead, 3-seat sofa along the LEFT east wall, angled freestanding mobile TV along the RIGHT west side, and nesting coffee tables in center from reference white model image 1. Warm minimalist contemporary residential style, matte warm-white plaster walls (#F4F1EA), natural light oak wood flooring, cream linen 3-seat sofa, minimalist double nesting coffee tables, sheer white curtains filtering natural afternoon daylight, soft architectural shadows, 24mm lens, eye-level 1.45m, ultra-clean editorial photography, 2K, 16:9. Do NOT alter wall geometry, window frame, or furniture positions.",
+      "flowPromptNight": "Exact same camera angle, perspective, furniture, textures, and composition as reference daylight photo 1, transformed into cozy blue-hour evening atmosphere. Warm 2700K indirect LED cove lighting along ceiling and curtain pelmet, warm floor lamp glow beside sofa, soft ambient moonlight blue sky outside balcony glass, zero shift in geometry or furniture placement, architectural night photography, 2K, 16:9."
+    },
+    {
+      "id": "master_bedroom",
+      "title": "主卧套间 · 650mm 飘窗与次净衣区",
+      "subtitle": "步入主卧套间视角，展现 2m 主床、双侧床头柜、南向 650mm 采光飘窗及右侧嵌入式收纳格",
+      "avatarPos": [
+        8780,
+        4450
+      ],
+      "eye": [
+        8780,
+        4450,
+        1420
+      ],
+      "lookAt": [
+        10550,
+        1300,
+        1100
+      ],
+      "fov": 54,
+      "dayImage": "renders/master_bedroom_day.jpg",
+      "nightImage": "renders/master_bedroom_night.jpg",
+      "materials": [
+        {
+          "ratio": "50%",
+          "label": "墙顶地壳体",
+          "desc": "奶油白艺术漆 + 连续蜜糖木半高护墙转角包 650mm 飘窗 + 田字拼地板"
+        },
+        {
+          "ratio": "35%",
+          "label": "主家具软装",
+          "desc": "低矮原木平台床 + 灰褐/雾蓝拼色针织搭毯 + 包豪斯砖红床头柜"
+        },
+        {
+          "ratio": "15%",
+          "label": "点睛氛围",
+          "desc": "凹角普鲁士蓝竖条窑变砖壁龛 + 3000K 洗墙暖光 + 白纱罗马帘"
+        }
+      ],
+      "flowPromptDay": "Interior architectural photography of a serene master bedroom, strictly locked 1:1 to reference white model image 1: bed headboard on the LEFT east wall with twin nightstands, 650mm high bay window ahead on south wall with side recessed cabinet on the left corner, exact wall and opening proportions. Warm oatmeal matte walls (#EDE8E0), natural oak flooring, soft beige upholstered bed with crisp linen bedding, sheer curtains diffusing warm morning sunlight, 24mm lens, eye-level 1.42m, 2K, 16:9. Do NOT move bed, bay window, or walls.",
+      "flowPromptNight": "Exact same master bedroom camera angle, furniture, and textiles as reference daylight photo 1, transformed to tranquil night mood. Warm 2700K pendant bedside lamps and hidden headboard grazing light strip, deep twilight blue outside the 650mm bay window, cozy intimate shadows, 0% geometry drift, 2K, 16:9."
+    },
+    {
+      "id": "study_cloakroom",
+      "title": "衣帽间 / 书房 · 整排通顶柜与 L 型书桌",
+      "subtitle": "推门向西望去，北墙 4.1m 整排通顶衣柜与转角双人书桌区一体化收纳办公空间",
+      "avatarPos": [
+        4420,
+        7050
+      ],
+      "eye": [
+        4420,
+        7050,
+        1450
+      ],
+      "lookAt": [
+        1650,
+        7900,
+        1200
+      ],
+      "fov": 56,
+      "dayImage": "renders/study_cloakroom_day.jpg",
+      "nightImage": "renders/study_cloakroom_night.jpg",
+      "materials": [
+        {
+          "ratio": "50%",
+          "label": "墙顶地壳体",
+          "desc": "奶油白平顶 + 蜜糖木框套奶油白门板通顶衣柜（原木圆拉手）+ 田字拼地板"
+        },
+        {
+          "ratio": "35%",
+          "label": "主家具软装",
+          "desc": "蜜糖橡木 L 型转角书桌 + 包豪斯钢管焦糖皮书椅 + 悬挑实木书架"
+        },
+        {
+          "ratio": "15%",
+          "label": "点睛氛围",
+          "desc": "经典砖红 PH 小台灯 + 衣柜顶部与层板 3000K 暗藏暖光 + 白纱罗马帘"
+        }
+      ],
+      "flowPromptDay": "Interior architectural photography of a combined walk-in closet and home study, strictly locked 1:1 to reference white model image 1: full-height handleless wardrobe wall along north right side, L-shaped wooden desk along west and south walls with ergonomic study chairs and south window. Warm off-white matte cabinetry (#F2EFE9), natural walnut desk top, soft daylight from left window, clean minimalist lines, 24mm lens, 2K, 16:9. Preserve exact cabinet and desk geometry.",
+      "flowPromptNight": "Exact same study and walk-in closet photo as reference daylight image 1 in evening lighting. Warm 2700K linear LED shelf/desk task lighting and recessed ceiling spots, soft night sky outside window, zero change in wardrobe doors, desk, or chairs, 2K, 16:9."
+    },
+    {
+      "id": "kitchen_entry",
+      "title": "玄关与厨房 · 三联动推拉门与餐厨互动",
+      "subtitle": "从餐厅向东望向入户玄关、洞洞板端景与通透三联动玻璃推拉门厨房",
+      "avatarPos": [
+        7600,
+        7750
+      ],
+      "eye": [
+        7600,
+        7750,
+        1450
+      ],
+      "lookAt": [
+        12200,
+        7850,
+        1250
+      ],
+      "fov": 54,
+      "dayImage": "renders/kitchen_entry_day.jpg",
+      "nightImage": "renders/kitchen_entry_night.jpg",
+      "materials": [
+        {
+          "ratio": "50%",
+          "label": "墙顶地壳体",
+          "desc": "蜜糖木套框入户门 + 深普鲁士蓝格子三联动玻璃门 + 实木顶梁"
+        },
+        {
+          "ratio": "35%",
+          "label": "主家具软装",
+          "desc": "蜜糖樱桃木厨房下柜 + 浅灰岩板台面 + 奶油白吊柜与内嵌冰箱"
+        },
+        {
+          "ratio": "15%",
+          "label": "点睛氛围",
+          "desc": "菱形纸艺柔光壁灯 + 龟背竹盆栽 + 手工浅灰竖条防溅砖"
+        }
+      ],
+      "flowPromptDay": "Interior architectural photography looking from dining room east toward entry foyer and kitchen, strictly locked 1:1 to reference white model image 1: ultra-slim black-framed 3-panel glass sliding door separating foyer and kitchen, U-shaped minimalist kitchen cabinetry with tall cabinet and stove, entry console with greenery on right. Warm minimal palette, light grey sintered stone countertops, natural daylight from kitchen south window, 24mm lens, 2K, 16:9. Keep exact door frame and cabinet geometry.",
+      "flowPromptNight": "Exact same entry and kitchen view as reference daylight photo 1 transformed to warm evening lighting. 3000K under-cabinet task strip light illuminating kitchen counter, warm ceiling downlights reflecting softly on glass sliding door, zero shift in geometry or cabinets, 2K, 16:9."
+    }
+  ]
+}

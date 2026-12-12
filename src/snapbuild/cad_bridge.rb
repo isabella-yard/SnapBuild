@@ -35,6 +35,7 @@ module SnapBuild
       before_entities = model.active_entities.to_a
       segments = []
       arcs = []
+      circles = []
 
       model.start_operation('秒筑临时提取DWG', true)
       begin
@@ -51,7 +52,7 @@ module SnapBuild
 
         added = model.active_entities.to_a - before_entities
         seen_curves = {}
-        collect_entities(added, Geom::Transformation.new, '0', '', segments, arcs, seen_curves, 0)
+        collect_entities(added, Geom::Transformation.new, '0', '', segments, arcs, circles, seen_curves, 0)
       ensure
         # 彻底回滚导入操作，不污染用户当前模型、图层与撤销栈
         model.abort_operation
@@ -59,11 +60,13 @@ module SnapBuild
 
       {
         segments: segments,
-        arcs: arcs
+        arcs: arcs,
+        circles: circles,
+        texts: []
       }
     end
 
-    def collect_entities(entities, tr, inherited_layer, inherited_block, segments, arcs, seen_curves, depth)
+    def collect_entities(entities, tr, inherited_layer, inherited_block, segments, arcs, circles, seen_curves, depth)
       return if depth > 8
 
       entities.each do |ent|
@@ -72,30 +75,42 @@ module SnapBuild
         layer_name = (ent.layer && ent.layer.name && ent.layer.name != 'Untagged' && ent.layer.name != 'Layer0') ? ent.layer.name : inherited_layer
 
         if ent.is_a?(Sketchup::Group)
-          collect_entities(ent.entities, tr * ent.transformation, layer_name, ent.name.to_s, segments, arcs, seen_curves, depth + 1)
+          collect_entities(ent.entities, tr * ent.transformation, layer_name, ent.name.to_s, segments, arcs, circles, {}, depth + 1)
         elsif ent.is_a?(Sketchup::ComponentInstance)
           blk_name = ent.definition ? ent.definition.name.to_s : inherited_block
-          collect_entities(ent.definition.entities, tr * ent.transformation, layer_name, blk_name, segments, arcs, seen_curves, depth + 1)
+          collect_entities(ent.definition.entities, tr * ent.transformation, layer_name, blk_name, segments, arcs, circles, {}, depth + 1)
         elsif ent.is_a?(Sketchup::Edge)
           curve = ent.curve
-          if curve.is_a?(Sketchup::ArcCurve) && !seen_curves[curve.object_id]
-            seen_curves[curve.object_id] = true
+          if curve.is_a?(Sketchup::ArcCurve) && !seen_curves[curve]
+            seen_curves[curve] = true
             center = curve.center.transform(tr)
             radius_mm = curve.radius.to_mm * scale_factor(tr)
-            # 计算圆弧起止角
-            v1 = curve.vertices.first.position.transform(tr) - center
-            v2 = curve.vertices.last.position.transform(tr) - center
-            a1 = Math.atan2(v1.y, v1.x) * 180.0 / Math::PI
-            a2 = Math.atan2(v2.y, v2.x) * 180.0 / Math::PI
-            arcs << {
-              cx: center.x.to_mm.round(2),
-              cy: center.y.to_mm.round(2),
-              r: radius_mm.round(2),
-              startAngle: a1.round(2),
-              endAngle: a2.round(2),
-              layer: layer_name,
-              block: inherited_block
-            }
+            is_full_circle = curve.respond_to?(:end_angle) && curve.respond_to?(:start_angle) &&
+                             ((curve.end_angle - curve.start_angle).abs >= Math::PI * 1.95)
+            if is_full_circle
+              circles << {
+                cx: center.x.to_mm.round(2),
+                cy: center.y.to_mm.round(2),
+                r: radius_mm.round(2),
+                layer: layer_name,
+                block: inherited_block
+              }
+            else
+              # 计算圆弧起止角
+              v1 = curve.vertices.first.position.transform(tr) - center
+              v2 = curve.vertices.last.position.transform(tr) - center
+              a1 = Math.atan2(v1.y, v1.x) * 180.0 / Math::PI
+              a2 = Math.atan2(v2.y, v2.x) * 180.0 / Math::PI
+              arcs << {
+                cx: center.x.to_mm.round(2),
+                cy: center.y.to_mm.round(2),
+                r: radius_mm.round(2),
+                startAngle: a1.round(2),
+                endAngle: a2.round(2),
+                layer: layer_name,
+                block: inherited_block
+              }
+            end
           end
 
           p1 = ent.start.position.transform(tr)

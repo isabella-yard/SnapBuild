@@ -27,6 +27,32 @@ function addArc(cx, cy, r, startAng, endAng, layer) {
   ].join('\n'));
 }
 
+function addCircle(cx, cy, r, layer) {
+  entities.push([
+    '0', 'CIRCLE',
+    '8', layer,
+    '10', cx.toFixed(2), '20', cy.toFixed(2), '30', '0.0',
+    '40', r.toFixed(2)
+  ].join('\n'));
+}
+
+function addText(x, y, text, layer, height = 180) {
+  entities.push([
+    '0', 'TEXT',
+    '8', layer,
+    '10', x.toFixed(2), '20', y.toFixed(2), '30', '0.0',
+    '40', height.toFixed(1),
+    '1', text
+  ].join('\n'));
+}
+
+function addRect(x0, y0, x1, y1, layer) {
+  addLine(x0, y0, x1, y0, layer);
+  addLine(x1, y0, x1, y1, layer);
+  addLine(x1, y1, x0, y1, layer);
+  addLine(x0, y1, x0, y0, layer);
+}
+
 // 绘制平行双线墙段（支持分段跳过门窗洞口）
 function addDoubleWall(x1, y1, x2, y2, thickness, layer, gaps = []) {
   const dx = x2 - x1, dy = y2 - y1;
@@ -145,6 +171,39 @@ addDoubleWall(7600, 5800, 10080, 5800, 120, '2-WALL', []);
 addLine(1000, 1500, 3200, 1500, '2-PLAN-FURN-MOVE');
 addLine(1000, 2300, 3200, 2300, '2-PLAN-FURN-MOVE');
 addLine(0, -600, 10200, -600, '0-DIM-PL-1');
+
+// ---------------- 7. 公司规范天花吊顶分区层（3-CLNG-PATT / 3-CLNG-LIGHT / 0-TEXT-IDEN-2） ----------------
+// 7.1 客厅：临南窗 200mm 窗帘盒 + 回字形跌级灯槽边吊 + 中心留白原顶 + 筒灯/主灯
+addLine(240, 440, 4240, 440, '3-CLNG-PATT');          // 客厅南窗帘盒分界线
+addRect(740, 940, 3740, 4240, '3-CLNG-PATT');         // 客厅回字形边吊内框
+addText(2200, 340, '客厅 窗帘盒 CH+2600', '0-TEXT-IDEN-2');
+addText(2200, 690, '客厅 回字灯槽 CH+2540', '0-TEXT-IDEN-2');
+addText(2200, 2590, '客厅 原顶', '0-TEXT-IDEN-2');
+// 客厅筒灯（沿回字边吊布点）与中心主灯
+for (const [lx, ly] of [[490, 1200], [490, 2600], [490, 4000], [3990, 1200], [3990, 2600], [3990, 4000], [1600, 4490], [2900, 4490]]) {
+  addCircle(lx, ly, 45, '3-CLNG-LIGHT');
+}
+addCircle(2240, 2590, 160, '3-CLNG-LIGHT');
+
+// 7.2 南次卧：临南窗 180mm 窗帘盒 + 双眼皮边吊
+addLine(4360, 420, 7480, 420, '3-CLNG-PATT');
+addText(5900, 330, '次卧 窗帘盒 CH+2600', '0-TEXT-IDEN-2');
+addText(5900, 2600, '次卧 双眼皮 CH+2580', '0-TEXT-IDEN-2');
+
+// 7.3 主卧：临北窗 180mm 窗帘盒 + 双眼皮边吊 + 4 盏无主灯筒灯
+addLine(240, 8780, 3940, 8780, '3-CLNG-PATT');
+addText(2000, 8870, '主卧 窗帘盒 CH+2600', '0-TEXT-IDEN-2');
+addText(2000, 6800, '主卧 双眼皮 CH+2580', '0-TEXT-IDEN-2');
+for (const [lx, ly] of [[950, 5600], [3200, 5600], [950, 8000], [3200, 8000]]) {
+  addCircle(lx, ly, 45, '3-CLNG-LIGHT');
+}
+
+// 7.4 北书房：平顶
+addText(5800, 6800, '书房 平顶 CH+2600', '0-TEXT-IDEN-2');
+
+// 7.5 卫生间与厨房：集成铝扣板吊顶
+addText(8800, 3900, '卫生间 铝扣板 CH+2450', '0-TEXT-IDEN-2');
+addText(8800, 7400, '厨房 铝扣板 CH+2480', '0-TEXT-IDEN-2');
 
 const dxf = [
   '0', 'SECTION',

@@ -8,65 +8,98 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- 顶部双模块切换 -->
+    <!-- 顶部三模块切换 -->
     <header class="top-tabs">
       <button class="tab-btn active" data-tab="house">户型</button>
-      <button class="tab-btn" data-tab="wardrobe">衣柜 <span class="badge-soon">二期</span></button>
+      <button class="tab-btn" data-tab="ceiling">吊顶</button>
+      <button class="tab-btn" data-tab="furn">软装 <span class="badge-soon">下期</span></button>
     </header>
 
-    <!-- 模块 1：户型参数建模 -->
-    <main id="tab-house" class="workspace active">
+    <!-- 主工作区：户型 & 吊顶共享同一实时 3D 画布 -->
+    <main id="tab-main" class="workspace active">
       <!-- 左侧参数控制区 -->
       <aside class="sidebar">
-        <div class="upload-group">
-          <button id="btn-upload" class="btn-outline">上传 CAD 户型</button>
-          <button id="btn-secondary-cad" class="btn-outline" disabled>恢复上次上传的图纸</button>
-          <input id="file-input" type="file" accept=".dxf,.dwg" hidden />
+        <!-- 面板 A：户型控制栏 -->
+        <div id="sidebar-house" class="sidebar-panel">
+          <div class="upload-group">
+            <button id="btn-upload" class="btn-outline">上传 CAD 户型</button>
+            <button id="btn-secondary-cad" class="btn-outline" disabled>恢复上次上传的图纸</button>
+            <input id="file-input" type="file" accept=".dxf,.dwg" hidden />
+          </div>
+
+          <div class="params-list">
+            <div class="param-item">
+              <div class="param-head">
+                <label for="num-floorHeight">层高</label>
+                <input id="num-floorHeight" class="num-input" type="number" min="2200" max="4500" step="1" value="2800" />
+              </div>
+              <input id="rng-floorHeight" class="slider" type="range" min="2200" max="4500" step="1" value="2800" />
+            </div>
+
+            <div class="param-item">
+              <div class="param-head">
+                <label for="num-doorHeight">门洞高</label>
+                <input id="num-doorHeight" class="num-input" type="number" min="1800" max="3000" step="1" value="2100" />
+              </div>
+              <input id="rng-doorHeight" class="slider" type="range" min="1800" max="3000" step="1" value="2100" />
+            </div>
+
+            <div class="param-item">
+              <div class="param-head">
+                <label for="num-sillHeight">窗台高</label>
+                <input id="num-sillHeight" class="num-input" type="number" min="0" max="1800" step="1" value="900" />
+              </div>
+              <input id="rng-sillHeight" class="slider" type="range" min="0" max="1800" step="1" value="900" />
+            </div>
+
+            <div class="param-item">
+              <div class="param-head">
+                <label for="num-windowHeight">窗洞高</label>
+                <input id="num-windowHeight" class="num-input" type="number" min="250" max="2800" step="1" value="1500" />
+              </div>
+              <input id="rng-windowHeight" class="slider" type="range" min="250" max="2800" step="1" value="1500" />
+            </div>
+
+            <div class="param-item">
+              <div class="param-head">
+                <label for="num-ceilingThickness">天花厚</label>
+                <input id="num-ceilingThickness" class="num-input" type="number" min="50" max="600" step="1" value="240" />
+              </div>
+              <input id="rng-ceilingThickness" class="slider" type="range" min="50" max="600" step="1" value="240" />
+            </div>
+          </div>
         </div>
 
-        <div class="params-list">
-          <div class="param-item">
-            <div class="param-head">
-              <label for="num-floorHeight">层高</label>
-              <input id="num-floorHeight" class="num-input" type="number" min="2200" max="4500" step="50" value="2800" />
-            </div>
-            <input id="rng-floorHeight" class="slider" type="range" min="2200" max="4500" step="50" value="2800" />
+        <!-- 面板 B：吊顶分区控制栏 -->
+        <div id="sidebar-ceiling" class="sidebar-panel hidden">
+          <div class="upload-group">
+            <button id="btn-upload-ceiling" class="btn-outline" disabled>叠加 CAD 天花图</button>
+            <button id="btn-reset-ceilings" class="btn-outline" disabled>按房间自动分区</button>
+            <input id="ceiling-file-input" type="file" accept=".dxf,.dwg" hidden />
           </div>
 
-          <div class="param-item">
-            <div class="param-head">
-              <label for="num-doorHeight">门洞高</label>
-              <input id="num-doorHeight" class="num-input" type="number" min="1800" max="3000" step="50" value="2100" />
+          <div class="view-mode-box">
+            <div class="sub-label">吊顶观察视图</div>
+            <div class="cview-segment">
+              <button class="cview-btn active" data-cview="ghost">半透</button>
+              <button class="cview-btn" data-cview="solid">实体</button>
+              <button class="cview-btn" data-cview="upward">仰视</button>
+              <button class="cview-btn" data-cview="hidden">隐藏</button>
             </div>
-            <input id="rng-doorHeight" class="slider" type="range" min="1800" max="3000" step="50" value="2100" />
           </div>
 
-          <div class="param-item">
-            <div class="param-head">
-              <label for="num-sillHeight">窗台高</label>
-              <input id="num-sillHeight" class="num-input" type="number" min="0" max="1800" step="50" value="900" />
-            </div>
-            <input id="rng-sillHeight" class="slider" type="range" min="0" max="1800" step="50" value="900" />
+          <div class="zone-list-head">
+            <span class="sub-label">吊顶分区</span>
+            <span id="ceiling-source-badge" class="zone-source-tag">未加载</span>
           </div>
-
-          <div class="param-item">
-            <div class="param-head">
-              <label for="num-windowHeight">窗洞高</label>
-              <input id="num-windowHeight" class="num-input" type="number" min="600" max="2800" step="50" value="1500" />
-            </div>
-            <input id="rng-windowHeight" class="slider" type="range" min="600" max="2800" step="50" value="1500" />
-          </div>
-
-          <div class="param-item">
-            <div class="param-head">
-              <label for="num-ceilingThickness">天花厚</label>
-              <input id="num-ceilingThickness" class="num-input" type="number" min="50" max="600" step="20" value="240" />
-            </div>
-            <input id="rng-ceilingThickness" class="slider" type="range" min="50" max="600" step="20" value="240" />
+          <div id="ceiling-zone-list" class="zone-list">
+            <div class="zone-empty">请先在「户型」页加载图纸</div>
           </div>
         </div>
 
         <div class="sidebar-footer">
+          <label class="build-option"><input type="checkbox" id="include-trim" />同时生成吊顶造型和灯具</label>
+          <label class="build-option hidden" id="shared-row"><input type="checkbox" id="apply-shared" /><span id="shared-title"></span></label>
           <div id="status-tip" class="status-tip"></div>
           <button id="btn-submit" class="btn-primary" disabled>载入</button>
           <div id="shortcut-tip" class="shortcut-tip">Ctrl+Enter 载入</div>
@@ -76,7 +109,7 @@
       <!-- 右侧三维实时预览区 -->
       <section class="viewport-card">
         <div class="viewport-header">
-          <div id="metrics-bar" class="metrics-bar">户型预览</div>
+          <div id="metrics-bar" class="metrics-bar" title="外轮廓按地面投影计算，室内净面积按网格估算。仅作建模参考。">户型预览</div>
           <div id="edit-pill" class="edit-pill hidden">
             <span id="edit-pill-text">正在编辑 户型方案</span>
             <button id="btn-apply-pill" class="pill-action">应用</button>
@@ -112,44 +145,113 @@
           <div id="popover-sill-row" class="popover-field hidden">
             <div class="popover-row">
               <span>窗台高</span>
-              <input id="pop-num-sill" class="num-input small" type="number" min="0" max="1800" step="50" value="900" />
+              <input id="pop-num-sill" class="num-input small" type="number" min="0" max="1800" step="1" value="900" />
             </div>
-            <input id="pop-rng-sill" class="slider" type="range" min="0" max="1800" step="50" value="900" />
+            <input id="pop-rng-sill" class="slider" type="range" min="0" max="1800" step="1" value="900" />
           </div>
 
           <div class="popover-field">
             <div class="popover-row">
               <span>洞高</span>
-              <input id="pop-num-height" class="num-input small" type="number" min="600" max="3400" step="50" value="2100" />
+              <input id="pop-num-height" class="num-input small" type="number" min="250" max="4480" step="1" value="2100" />
             </div>
-            <input id="pop-rng-height" class="slider" type="range" min="600" max="3400" step="50" value="2100" />
+            <input id="pop-rng-height" class="slider" type="range" min="250" max="4480" step="1" value="2100" />
           </div>
 
           <!-- 飘窗专属参数：飘窗深 + 朝向翻转 -->
           <div id="popover-bay-row" class="popover-field hidden">
             <div class="popover-row">
               <span>飘窗深</span>
-              <input id="pop-num-bay" class="num-input small" type="number" min="300" max="1000" step="50" value="600" />
+              <input id="pop-num-bay" class="num-input small" type="number" min="250" max="1100" step="1" value="600" />
             </div>
-            <input id="pop-rng-bay" class="slider" type="range" min="300" max="1000" step="50" value="600" />
+            <input id="pop-rng-bay" class="slider" type="range" min="250" max="1100" step="1" value="600" />
+            <div class="wtype-segment" aria-label="飘窗侧面">
+              <button class="bay-style active" data-bay="glass">三面玻璃</button>
+              <button class="bay-style" data-bay="closed">两侧封墙</button>
+            </div>
+            <div class="bay-note">进深从墙面算起，含 25 mm 台板</div>
             <button id="btn-flip-bay" class="btn-flip-bay">翻转方向（当前：外飘）</button>
           </div>
         </div>
 
-        <footer class="viewport-footer">
+        <!-- 右上角吊顶分区编辑浮层 -->
+        <div id="ceiling-popover" class="opening-popover ceiling-popover hidden">
+          <div class="popover-head">
+            <span id="cpop-title" class="popover-title">吊顶分区 1</span>
+            <span id="cpop-elev" class="cpop-elev">净高 2560</span>
+          </div>
+
+          <div class="popover-field">
+            <div class="cstyle-grid">
+              <button class="cstyle-btn" data-cstyle="flat">平顶</button>
+              <button class="cstyle-btn" data-cstyle="double_eyelid">双眼皮</button>
+              <button class="cstyle-btn" data-cstyle="recessed_cove">回字灯槽</button>
+              <button class="cstyle-btn" data-cstyle="curtain_box">窗帘盒</button>
+              <button class="cstyle-btn" data-cstyle="grid_panel">铝扣板</button>
+              <button class="cstyle-btn" data-cstyle="open">原始顶</button>
+            </div>
+          </div>
+
+          <div id="cpop-drop-row" class="popover-field">
+            <div class="popover-row">
+              <span>下吊高度</span>
+              <input id="cpop-num-drop" class="num-input small" type="number" min="40" max="800" step="10" value="240" />
+            </div>
+            <input id="cpop-rng-drop" class="slider" type="range" min="40" max="800" step="10" value="240" />
+          </div>
+
+          <div id="cpop-edge-row" class="popover-field hidden">
+            <div class="popover-row">
+              <span>边吊宽度</span>
+              <input id="cpop-num-edge" class="num-input small" type="number" min="150" max="900" step="20" value="360" />
+            </div>
+            <input id="cpop-rng-edge" class="slider" type="range" min="150" max="900" step="20" value="360" />
+          </div>
+
+          <div id="cpop-eyelid-row" class="popover-field hidden">
+            <div class="popover-row">
+              <span>双眼皮错台</span>
+              <input id="cpop-num-step" class="num-input small" type="number" min="20" max="100" step="5" value="40" />
+            </div>
+            <input id="cpop-rng-step" class="slider" type="range" min="20" max="100" step="5" value="40" />
+          </div>
+
+          <div id="cpop-cove-row" class="popover-field hidden">
+            <div class="popover-row">
+              <span>灯槽进深</span>
+              <input id="cpop-num-cove" class="num-input small" type="number" min="40" max="180" step="10" value="80" />
+            </div>
+            <input id="cpop-rng-cove" class="slider" type="range" min="40" max="180" step="10" value="80" />
+            <label class="cpop-check">
+              <input id="cpop-chk-strip" type="checkbox" checked />
+              <span>开启暗藏暖光灯带</span>
+            </label>
+          </div>
+
+          <div id="cpop-light-row" class="popover-field">
+            <div class="popover-row"><span>筒灯排布</span></div>
+            <div class="wtype-segment">
+              <button class="clight-btn" data-lmode="cad">CAD点位</button>
+              <button class="clight-btn" data-lmode="auto">自动布灯</button>
+              <button class="clight-btn" data-lmode="none">无灯</button>
+            </div>
+          </div>
+        </div>
+
+        <footer id="viewport-footer" class="viewport-footer">
           拖动旋转，中键平移，滚轮缩放；空白双击复位，点击门窗或门洞可以修改参数
         </footer>
       </section>
     </main>
 
-    <!-- 模块 2：衣柜（二期预留卡槽） -->
-    <main id="tab-wardrobe" class="workspace wardrobe-placeholder">
+    <!-- 模块 3：室内家具与软装（v0.5 下期） -->
+    <main id="tab-furn" class="workspace wardrobe-placeholder">
       <div class="placeholder-box">
-        <div class="placeholder-title">参数化衣柜模块（v0.2 规划中）</div>
+        <div class="placeholder-title">室内家具与软装模块（v0.5 下一阶段）</div>
         <p class="placeholder-desc">
-          二期将支持按宽 / 高 / 深、分格布局、抽屉与门板样式一键生成柜体白模，同样支持 0 Token 实时预览与选中回溯修改。
+          下一步将结合 CAD 布置图识别与参数化构件库，一键生成定制衣柜、橱柜、沙发、床、餐桌椅与软装洁具，采用独立组件防覆盖架构并预留本地 .skp 替换能力。
         </p>
-        <button id="btn-back-house" class="btn-outline">返回户型参数建模</button>
+        <button id="btn-back-house" class="btn-outline">返回户型与吊顶建模</button>
       </div>
     </main>
   </div>
@@ -157,6 +259,7 @@
   <script src="vendor/three.min.js"></script>
   <script src="dxf_topology.js"></script>
   <script src="preview3d.js"></script>
+  <script src="house_params.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

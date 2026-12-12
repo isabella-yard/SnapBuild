@@ -47,7 +47,7 @@ module SnapBuild
 
     # 开发调试热重载：修改源码后无需重启 SketchUp 2027
     def reload!
-      %w[cad_bridge.rb builder.rb place_tool.rb dialog.rb main.rb].each do |file|
+      %w[cad_bridge.rb wall_solids.rb bay_window.rb builder.rb place_tool.rb dialog.rb main.rb].each do |file|
         load File.join(ROOT_DIR, file)
       end
       puts "[SnapBuild] 热重载完成 v#{VERSION}"

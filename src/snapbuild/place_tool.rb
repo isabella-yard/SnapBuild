@@ -3,8 +3,11 @@
 
 module SnapBuild
   class PlaceHouseTool
-    def initialize(definition, wireframe_pts, &on_done)
-      @definition    = definition
+    def initialize(model, schema, wireframe_pts, options, &on_done)
+      @model = model
+      @context = model.active_entities
+      @schema = schema
+      @options = options
       @wireframe_pts = wireframe_pts || []
       @on_done       = on_done
       @ip            = Sketchup::InputPoint.new
@@ -19,10 +22,15 @@ module SnapBuild
 
     def deactivate(view)
       view.invalidate
-      @on_done.call(@placed) if @on_done
+      @on_done.call(@placed, @error) if @on_done
     end
 
     def onMouseMove(_flags, x, y, view)
+      update_position(x, y, view)
+      view.invalidate
+    end
+
+    def update_position(x, y, view)
       @ip.pick(view, x, y)
       if @ip.valid?
         pt = @ip.position
@@ -32,25 +40,26 @@ module SnapBuild
         hit = Geom.intersect_line_plane(ray, [ORIGIN, Z_AXIS])
         @position = hit if hit
       end
-      view.invalidate
     end
 
-    def onLButtonDown(_flags, _x, _y, view)
+    def onLButtonDown(_flags, x, y, view)
       model = view.model
-      return unless @definition && @definition.valid?
-
-      model.start_operation('秒筑放置户型', true)
-      begin
-        tr = Geom::Transformation.translation(@position)
-        inst = model.active_entities.add_instance(@definition, tr)
-        model.selection.clear
-        model.selection.add(inst) if inst && inst.valid?
-        @placed = true
-      ensure
-        model.commit_operation
+      raise '当前编辑环境已改变' unless model == @model && model.active_entities == @context
+      update_position(x, y, view)
+      inst = Builder.transaction(model, '秒筑生成并放置户型') do
+        defn = Builder.create_house_definition(model, @schema, @options)
+        tr = model.edit_transform.inverse * Geom::Transformation.translation(@position)
+        instance = model.active_entities.add_instance(defn, tr)
+        raise '无法放置户型组件' unless instance && instance.valid?
+        instance
       end
-
-      Sketchup.active_model.select_tool(nil)
+      @placed = true
+      model.selection.clear
+      model.selection.add(inst)
+    rescue StandardError => e
+      @error = e.message
+    ensure
+      model.select_tool(nil) if model && model.valid?
     end
 
     def onCancel(_reason, _view)

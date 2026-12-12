@@ -24,15 +24,30 @@
     ceilingThickness: 240
   };
 
+  const DEFAULT_CEILING_DEFAULTS = {
+    dropHeight: 240,
+    edgeWidth: 360,
+    eyelidStep: 40,
+    coveDepth: 80,
+    curtainBoxWidth: 180
+  };
+
   // ---------------- 1. 图层语义分类 ----------------
-  const IGNORE_LAYER_RE = /(dim|标注|尺寸|axis|轴|text|文字|furn|家具|hatch|填充|light|灯|outlet|插座|switched|开关|ttlb|图框|sign|索引|clng|天花|eqpm|洁具|电器|fire|消防|note|说明|grid|标高|elev|立面|defpoints|门套)/i;
-  const WALL_LAYER_RE   = /(^1-wall$|^2-wall$|wall|墙|砌体|结构柱|剪力墙)/i;
-  const DOOR_LAYER_RE   = /(^2-door$|^0-door$|door|门)/i;
-  const WINDOW_LAYER_RE = /(^1-window-glaz$|^2-window$|win|窗|glaz|幕墙|玻璃)/i;
+  const CEILING_IGNORE_RE = /(bhatch|hatch|填充|dim|标注|尺寸|fire|消防|hvac|风口|text|文字|sign|索引|location|辅助)/i;
+  const CEILING_LIGHT_RE  = /(^3-clng-light$|clng-light|天花灯|顶灯|筒灯|射灯|灯带)/i;
+  const CEILING_PATT_RE   = /(^3-clng-patt$|^3-clng-door$|clng-patt|天花造型|天花轮廓|吊顶轮廓|吊顶分区|吊顶线|^t-天花|^3-clng|clng|ceil|天花|吊顶)/i;
+  const CURTAIN_LAYER_RE  = /(^0-dra$|窗帘|curtain)/i;
+  const IGNORE_LAYER_RE   = /(dim|标注|尺寸|axis|轴|text|文字|furn|家具|hatch|填充|light|灯|outlet|插座|switched|开关|ttlb|图框|sign|索引|clng|天花|eqpm|洁具|电器|fire|消防|note|说明|grid|标高|elev|立面|defpoints|门套)/i;
+  const WALL_LAYER_RE     = /(^1-wall$|^2-wall$|wall|墙|砌体|结构柱|剪力墙)/i;
+  const DOOR_LAYER_RE     = /(^2-door$|^0-door$|door|门)/i;
+  const WINDOW_LAYER_RE   = /(^1-window-glaz$|^2-window$|win|窗|glaz|幕墙|玻璃)/i;
 
   function classifyLayer(layerName, blockName) {
     const raw = String(layerName || '0').trim();
     const blk = String(blockName || '').trim();
+    if (CEILING_LIGHT_RE.test(raw) || CEILING_LIGHT_RE.test(blk)) return 'ceiling_light';
+    if (CEILING_PATT_RE.test(raw) && !CEILING_IGNORE_RE.test(raw)) return 'ceiling';
+    if (CURTAIN_LAYER_RE.test(raw)) return 'curtain';
     if (IGNORE_LAYER_RE.test(raw)) return 'ignore';
     if (WALL_LAYER_RE.test(raw)) return 'wall';
     if (DOOR_LAYER_RE.test(raw)) return 'door';
@@ -129,6 +144,26 @@
             else if (c === 51) e.endAngle = parseFloat(v);
           }
           entities.push(e);
+        } else if (type === 'CIRCLE') {
+          const e = { type: 'CIRCLE', layer: '0', cx: 0, cy: 0, r: 0 };
+          while (i < pairs.length && pairs[i][0] !== 0) {
+            const [c, v] = pairs[i++];
+            if (c === 8) e.layer = v;
+            else if (c === 10) e.cx = parseFloat(v);
+            else if (c === 20) e.cy = parseFloat(v);
+            else if (c === 40) e.r = parseFloat(v);
+          }
+          entities.push(e);
+        } else if (type === 'TEXT' || type === 'MTEXT') {
+          const e = { type, layer: '0', x: 0, y: 0, text: '' };
+          while (i < pairs.length && pairs[i][0] !== 0) {
+            const [c, v] = pairs[i++];
+            if (c === 8) e.layer = v;
+            else if (c === 10) e.x = parseFloat(v);
+            else if (c === 20) e.y = parseFloat(v);
+            else if (c === 1 || c === 3) e.text += v;
+          }
+          entities.push(e);
         } else if (type === 'INSERT') {
           const e = { type: 'INSERT', layer: '0', name: '', x: 0, y: 0, sx: 1, sy: 1, rot: 0 };
           while (i < pairs.length && pairs[i][0] !== 0) {
@@ -194,6 +229,17 @@
 
     const segments = [];
     const arcs = [];
+    const circles = [];
+    const texts = [];
+
+    function cleanDxfText(raw) {
+      return String(raw || '')
+        .replace(/\\P/g, ' ')
+        .replace(/\\[A-Za-z][^;]*;/g, '')
+        .replace(/[{}]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
 
     function transformPt(x, y, mat) {
       return [mat.a * x + mat.c * y + mat.e, mat.b * x + mat.d * y + mat.f];
@@ -238,6 +284,21 @@
             startAngle: e.startAngle + rotDeg, endAngle: e.endAngle + rotDeg,
             layer, block: inheritedBlock || ''
           });
+        } else if (e.type === 'CIRCLE') {
+          const cp = transformPt(e.cx, e.cy, mat);
+          const scale = Math.hypot(mat.a, mat.b);
+          if (e.r * scale > 0.5) {
+            circles.push({
+              cx: cp[0], cy: cp[1], r: e.r * scale,
+              layer, block: inheritedBlock || ''
+            });
+          }
+        } else if (e.type === 'TEXT' || e.type === 'MTEXT') {
+          const txt = cleanDxfText(e.text);
+          if (txt) {
+            const tp = transformPt(e.x, e.y, mat);
+            texts.push({ x: tp[0], y: tp[1], text: txt, layer, block: inheritedBlock || '' });
+          }
         } else if (e.type === 'INSERT' && blocks[e.name]) {
           const blk = blocks[e.name];
           const rad = (e.rot || 0) * Math.PI / 180;
@@ -254,7 +315,7 @@
     }
 
     flattenEntities(rootEntities, { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }, '0', '', 0);
-    return { segments, arcs };
+    return { segments, arcs, circles, texts };
   }
 
   // ---------------- 3. 基础几何工具 ----------------
@@ -647,7 +708,7 @@
   }
 
   // 在墙体边界中查找与洞口垂直的左右墙垛端头封口边，以拿到 100% 真实的墙厚与对齐中心
-  function alignOpeningToWallJambs(cx, cy, holeAng, initWidth, defaultThick, wallEdges) {
+  function alignOpeningToWallJambs(cx, cy, holeAng, initWidth, defaultThick, wallEdges, requirePair = false) {
     const ux = Math.cos(holeAng), uy = Math.sin(holeAng);
     const nx = -uy, ny = ux;
     const halfW = initWidth * 0.5;
@@ -697,11 +758,13 @@
     const fux = Math.cos(finalAngle), fuy = Math.sin(finalAngle);
     const fnx = -fuy, fny = fux;
 
+    let paired = false;
     if (bestE1 && bestE2) {
       const t1 = bestE1.mx * fux + bestE1.my * fuy;
       const t2 = bestE2.mx * fux + bestE2.my * fuy;
       const gap = Math.abs(t2 - t1);
       if (gap >= 400 && gap <= 5200 && Math.abs(gap - initWidth) <= Math.max(300, initWidth * 0.45)) {
+        paired = true;
         finalWidth = gap;
         const midT = (t1 + t2) * 0.5;
         const thinner = bestE1.len <= bestE2.len ? bestE1 : bestE2;
@@ -722,6 +785,7 @@
       finalThick = refJamb.len;
     }
 
+    if (requirePair && !paired) return null;
     // 保留 4 位小数精度，避免 0.1mm 舍入导致 SketchUp Solid Union 出现微台阶竖线
     const exactMm = (v) => Math.round(v * 10000) / 10000;
     return {
@@ -813,7 +877,30 @@
     return doors;
   }
 
-  function detectWindows(winSegs, wallEdges) {
+  // Look for a front pane with two returns, anchored to the same wall opening.
+  function projectedWindow(grp, wallEdges, ang, tMin, tMax, nMin, nMax) {
+    if (nMax - nMin < 250) return null;
+    const ux = Math.cos(ang), uy = Math.sin(ang), t = (tMin+tMax)/2;
+    const lines = grp.map(({s}) => {
+      const a = s.x1*ux+s.y1*uy, b = s.x2*ux+s.y2*uy;
+      const c = s.y1*ux-s.x1*uy, d = s.y2*ux-s.x2*uy;
+      return [Math.min(a,b), Math.max(a,b), Math.min(c,d), Math.max(c,d)];
+    });
+    for (const sign of [1,-1]) {
+      const near = sign > 0 ? nMin : nMax, far = sign > 0 ? nMax : nMin;
+      const opening = alignOpeningToWallJambs(ux*t-uy*near, uy*t+ux*near, ang, tMax-tMin, 240, wallEdges, true);
+      if (!opening) continue;
+      const wallFace = opening.cy*ux-opening.cx*uy + sign*opening.thickness/2;
+      const depth = Math.round(sign*(far-wallFace));
+      const front = lines.some(([a,b,c,d]) => a<=tMin+100 && b>=tMax-100 && Math.abs(c-far)<100 && Math.abs(d-far)<100);
+      const sides = [tMin,tMax].every(end => lines.some(([a,b,c,d]) =>
+        Math.abs(a-end)<100 && Math.abs(b-end)<100 && c<=Math.min(wallFace,far)+100 && d>=Math.max(wallFace,far)-100));
+      return { opening, sign, depth, confirmed: front && sides && depth>=250 && depth<=1100 };
+    }
+    return null;
+  }
+
+  function detectWindows(winSegs, wallEdges, projections) {
     const windows = [];
     const items = winSegs
       .filter(s => Math.hypot(s.x2 - s.x1, s.y2 - s.y1) >= 20)
@@ -850,22 +937,22 @@
       const rawCx = ux * ((tMin + tMax) * 0.5) + nx * ((nMin + nMax) * 0.5);
       const rawCy = uy * ((tMin + tMax) * 0.5) + ny * ((nMin + nMax) * 0.5);
 
-      const aligned = alignOpeningToWallJambs(rawCx, rawCy, ang, rawWidth, rawThick, wallEdges);
+      const hint = projectedWindow(grp, wallEdges, ang, tMin, tMax, nMin, nMax);
+      const aligned = hint?.opening || alignOpeningToWallJambs(rawCx, rawCy, ang, rawWidth, rawThick, wallEdges);
       const dup = windows.find(w => Math.hypot(w.cx - aligned.cx, w.cy - aligned.cy) < Math.min(w.width, aligned.width) * 0.5);
       if (dup) continue;
 
-      // 自动初判飘窗：若 CAD 窗层图元原始深度 > 420mm（外挑飘窗框特征），默认标为飘窗
-      const isBayHint = (nMax - nMin) > 420;
+      if (hint?.confirmed) projections.set(windows.length+1, hint);
       windows.push({
         type: 'window',
-        windowType: isBayHint ? 'bay' : 'normal',
+        windowType: 'normal',
         cx: aligned.cx,
         cy: aligned.cy,
         width: aligned.width,
         thickness: aligned.thickness,
         angle: aligned.angle,
         outwardSign: 1,
-        override: isBayHint ? { windowType: 'bay', sillHeight: 500, windowHeight: 1800, bayDepth: Math.round(Math.min(900, Math.max(450, nMax - nMin))) } : {}
+        override: {}
       });
     }
 
@@ -873,6 +960,10 @@
   }
 
   // ---------------- 7. 精细栅格泛洪：基于真实墙体多边形 + 门窗封口测算面积与外轮廓 ----------------
+  function footprintArea(poly) {
+    return Math.round(Math.abs(polygonSignedArea(poly)) / 1e4) / 100;
+  }
+
   function computeGridMetricsAndPolygons(wallPolygons, openings, bounds) {
     const spanX = Math.max(1000, bounds.maxX - bounds.minX);
     const spanY = Math.max(1000, bounds.maxY - bounds.minY);
@@ -970,15 +1061,13 @@
       if (r + 1 < rows && grid[idx + cols] === 0) { grid[idx + cols] = 2; queue[qt++] = idx + cols; }
     }
 
-    let wallCells = 0, insideCells = 0;
+    let insideCells = 0;
     for (let k = 0; k < grid.length; k++) {
-      if (grid[k] === 1 || grid[k] === 3) wallCells++;
-      else if (grid[k] === 0) insideCells++;
+      if (grid[k] === 0) insideCells++;
     }
 
     const cellAreaM2 = (cell * cell) / 1e6;
     const netArea = Math.round(insideCells * cellAreaM2 * 100) / 100;
-    const grossArea = Math.round((insideCells + wallCells) * cellAreaM2 * 100) / 100;
 
     const outerPolygon = traceGridBoundary(grid, cols, rows, ox, oy, cell, v => v !== 2);
     const roomPolygons = extractConnectedRoomPolygons(grid, cols, rows, ox, oy, cell);
@@ -994,13 +1083,15 @@
     const rawOuter = outerPolygon.length >= 3 ? outerPolygon : fallbackRect;
     const snappedOuter = snapOuterPolygonToWalls(rawOuter, wallPolygons, cell * 1.8);
 
+    const outline = snappedOuter.length >= 3 ? snappedOuter : rawOuter;
     return {
-      grossArea: grossArea > 0 ? grossArea : Math.round(spanX * spanY / 1e6 * 100) / 100,
-      netArea: netArea > 0 ? netArea : Math.round(spanX * spanY * 0.82 / 1e6 * 100) / 100,
-      outerPolygon: snappedOuter.length >= 3 ? snappedOuter : rawOuter,
+      grossArea: insideCells ? footprintArea(outline) : 0,
+      netArea,
+      outerPolygon: outline,
       rooms: roomPolygons.length > 0
         ? roomPolygons.map((poly, idx) => ({ id: `room_${idx + 1}`, polygon: poly }))
-        : [{ id: 'room_1', polygon: snappedOuter.length >= 3 ? snappedOuter : rawOuter }]
+        : [{ id: 'room_1', polygon: snappedOuter.length >= 3 ? snappedOuter : rawOuter }],
+      _gridCtx: { grid, cols, rows, ox, oy, cell }
     };
   }
 
@@ -1154,10 +1245,608 @@
     return simp.length >= 3 ? simp : clean;
   }
 
-  // ---------------- 8. 统一入口：buildHouseSchema (Schema v2.0) ----------------
+  // ---------------- 7.5 CAD 吊顶分区与参数化造型引擎 (v0.4) ----------------
+  function polygonBounds(poly) {
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const [x, y] of poly) {
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }
+    return { minX, maxX, minY, maxY, w: maxX - minX, h: maxY - minY, cx: (minX + maxX) * 0.5, cy: (minY + maxY) * 0.5 };
+  }
+
+  function pointInPolygonWithHoles(px, py, poly, holes) {
+    if (!pointInPolygon(px, py, poly)) return false;
+    for (const h of (holes || [])) {
+      if (pointInPolygon(px, py, h)) return false;
+    }
+    return true;
+  }
+
+  // 追踪单个连通掩码的外轮廓及所有真实内孔（支持回字形边吊、柱体避让等带孔分区）
+  function traceGridLoops(mask, cols, rows, ox, oy, cell, isInside) {
+    const edgeMap = new Map();
+    function addEdge(x1, y1, x2, y2) {
+      const k = `${x1},${y1}`;
+      if (!edgeMap.has(k)) edgeMap.set(k, []);
+      edgeMap.get(k).push([x2, y2]);
+    }
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (!isInside(mask[r * cols + c])) continue;
+        if (r === 0 || !isInside(mask[(r - 1) * cols + c])) addEdge(c, r, c + 1, r);
+        if (c === cols - 1 || !isInside(mask[r * cols + (c + 1)])) addEdge(c + 1, r, c + 1, r + 1);
+        if (r === rows - 1 || !isInside(mask[(r + 1) * cols + c])) addEdge(c + 1, r + 1, c, r + 1);
+        if (c === 0 || !isInside(mask[r * cols + (c - 1)])) addEdge(c, r + 1, c, r);
+      }
+    }
+
+    const loops = [];
+    while (edgeMap.size > 0) {
+      const startKey = edgeMap.keys().next().value;
+      const [sx, sy] = startKey.split(',').map(Number);
+      const loop = [[sx, sy]];
+      let cx = sx, cy = sy, guard = 0;
+      while (guard++ < 200000) {
+        const k = `${cx},${cy}`;
+        const nexts = edgeMap.get(k);
+        if (!nexts || nexts.length === 0) break;
+        const [nx, ny] = nexts.pop();
+        if (nexts.length === 0) edgeMap.delete(k);
+        cx = nx; cy = ny;
+        if (cx === sx && cy === sy) break;
+        loop.push([cx, cy]);
+      }
+      if (loop.length >= 4) {
+        const worldPts = loop.map(([c, r]) => [roundMm(ox + c * cell), roundMm(oy + r * cell)]);
+        const clean = cleanPolygonVertices(worldPts);
+        if (clean.length >= 3) {
+          const area = Math.abs(polygonSignedArea(clean));
+          if (area >= 60000) loops.push({ poly: clean, area });
+        }
+      }
+    }
+
+    if (loops.length === 0) return null;
+    loops.sort((a, b) => b.area - a.area);
+    const outer = loops[0].poly;
+    const holes = [];
+    for (let i = 1; i < loops.length; i++) {
+      const cand = loops[i].poly;
+      const b = polygonBounds(cand);
+      if (pointInPolygon(b.cx, b.cy, outer) || pointInPolygon(cand[0][0], cand[0][1], outer)) {
+        holes.push(cand);
+      }
+    }
+    return { polygon: outer, holes };
+  }
+
+  // 把正交网格边界吸附到最近的墙体内皮线段与 CAD 吊顶分区线段（消除锯齿，0mm 精准贴合）
+  function snapPolygonToRefSegs(poly, wallPolygons, extraSegs, tol) {
+    if (!poly || poly.length < 4) return poly;
+    const hLines = [];
+    const vLines = [];
+
+    const pushSeg = (x1, y1, x2, y2) => {
+      const dx = Math.abs(x2 - x1), dy = Math.abs(y2 - y1);
+      if (dx > 60 && dy < 5) {
+        hLines.push({ y: (y1 + y2) * 0.5, xMin: Math.min(x1, x2), xMax: Math.max(x1, x2) });
+      } else if (dy > 60 && dx < 5) {
+        vLines.push({ x: (x1 + x2) * 0.5, yMin: Math.min(y1, y2), yMax: Math.max(y1, y2) });
+      }
+    };
+
+    for (const wp of (wallPolygons || [])) {
+      const pts = Array.isArray(wp) ? wp : wp.polygon;
+      if (!pts) continue;
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i], b = pts[(i + 1) % pts.length];
+        pushSeg(a[0], a[1], b[0], b[1]);
+      }
+    }
+    for (const s of (extraSegs || [])) {
+      pushSeg(s.x1, s.y1, s.x2, s.y2);
+    }
+
+    const pts = poly.map(p => [p[0], p[1]]);
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const a = pts[i], b = pts[(i + 1) % n];
+      const dx = Math.abs(b[0] - a[0]), dy = Math.abs(b[1] - a[1]);
+      if (dx >= dy && dx > 35) {
+        const y0 = (a[1] + b[1]) * 0.5;
+        const xMin = Math.min(a[0], b[0]), xMax = Math.max(a[0], b[0]);
+        let bestY = null, bestScore = tol;
+        for (const hl of hLines) {
+          const d = Math.abs(hl.y - y0);
+          if (d > bestScore) continue;
+          const ov = Math.min(xMax, hl.xMax) - Math.max(xMin, hl.xMin);
+          if (ov > 40) { bestScore = d; bestY = hl.y; }
+        }
+        if (bestY !== null) { a[1] = bestY; b[1] = bestY; }
+      } else if (dy > dx && dy > 35) {
+        const x0 = (a[0] + b[0]) * 0.5;
+        const yMin = Math.min(a[1], b[1]), yMax = Math.max(a[1], b[1]);
+        let bestX = null, bestScore = tol;
+        for (const vl of vLines) {
+          const d = Math.abs(vl.x - x0);
+          if (d > bestScore) continue;
+          const ov = Math.min(yMax, vl.yMax) - Math.max(yMin, vl.yMin);
+          if (ov > 40) { bestScore = d; bestX = vl.x; }
+        }
+        if (bestX !== null) { a[0] = bestX; b[0] = bestX; }
+      }
+    }
+    return cleanPolygonVertices(pts);
+  }
+
+  // 简单多边形向内等距偏移（支持正交与任意凹凸房间，用于自动生成双眼皮/回字跌级灯槽内孔）
+  function insetPolygon(poly, insetMm) {
+    if (!poly || poly.length < 3 || Math.abs(insetMm) <= 1) return null;
+    const pts = poly.slice();
+    if (polygonSignedArea(pts) < 0) pts.reverse(); // 统一逆时针，内法线为 (-uy, ux)
+    const n = pts.length;
+    const origArea = Math.abs(polygonSignedArea(pts));
+    const lines = [];
+
+    for (let i = 0; i < n; i++) {
+      const a = pts[i], b = pts[(i + 1) % n];
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const len = Math.hypot(dx, dy);
+      if (len < 1e-3) continue;
+      const nx = -dy / len, ny = dx / len;
+      lines.push({
+        x1: a[0] + nx * insetMm, y1: a[1] + ny * insetMm,
+        dx: dx / len, dy: dy / len
+      });
+    }
+    if (lines.length < 3) return null;
+
+    const out = [];
+    for (let i = 0; i < lines.length; i++) {
+      const l1 = lines[(i - 1 + lines.length) % lines.length];
+      const l2 = lines[i];
+      const det = l1.dx * l2.dy - l1.dy * l2.dx;
+      if (Math.abs(det) < 1e-5) {
+        out.push([roundMm(l2.x1), roundMm(l2.y1)]);
+      } else {
+        const rx = l2.x1 - l1.x1, ry = l2.y1 - l1.y1;
+        const t = (rx * l2.dy - ry * l2.dx) / det;
+        out.push([roundMm(l1.x1 + l1.dx * t), roundMm(l1.y1 + l1.dy * t)]);
+      }
+    }
+
+    const clean = cleanPolygonVertices(out);
+    if (clean.length < 3) return null;
+    const newArea = Math.abs(polygonSignedArea(clean));
+    if (insetMm < 0) {
+      const bounds = polygonBounds(clean);
+      return newArea > origArea && bounds.w >= 220 && bounds.h >= 220 ? clean : null;
+    }
+    if (newArea < 160000 || newArea >= origArea * 0.96) return null;
+
+    // 防翻转/自交校验：检查每个顶点都在原多边形内（容差内）且无边交叉
+    const b = polygonBounds(clean);
+    if (b.w < 300 || b.h < 300) return null;
+    let validPts = 0;
+    for (const p of clean) {
+      if (pointInPolygon(p[0], p[1], pts)) validPts++;
+    }
+    if (validPts < Math.ceil(clean.length * 0.75)) {
+      // 复杂狭长异形房间回退为安全内接矩形（仅当内接矩形完全落在原多边形内）
+      const ob = polygonBounds(pts);
+      const rx0 = ob.minX + insetMm, rx1 = ob.maxX - insetMm;
+      const ry0 = ob.minY + insetMm, ry1 = ob.maxY - insetMm;
+      if (rx1 - rx0 >= 400 && ry1 - ry0 >= 400) {
+        const rect = [[roundMm(rx0), roundMm(ry0)], [roundMm(rx1), roundMm(ry0)], [roundMm(rx1), roundMm(ry1)], [roundMm(rx0), roundMm(ry1)]];
+        if (rect.every(p => pointInPolygon(p[0], p[1], pts))) return rect;
+      }
+      return null;
+    }
+    return clean;
+  }
+
+  // 解析 CAD 吊顶标高与做法文字（兼容 CH+2550 / CH=2450 / +2.600 / 下吊300 / 双眼皮 / 铝扣板 等）
+  function parseCeilingAnnotation(texts, floorHeight) {
+    let roomName = null;
+    let style = null;
+    let dropHeight = null;
+
+    const ROOM_RE = /(客餐厅|客厅|餐厅|主卧|次卧|卧室|书房|衣帽间|厨房|主卫|客卫|卫生间|玄关|走廊|过道|阳台|入户)/;
+    for (const item of texts) {
+      const t = item.text || '';
+      if (!roomName) {
+        const rm = t.match(ROOM_RE);
+        if (rm) roomName = rm[1];
+      }
+      if (!style) {
+        if (/窗帘盒|窗帘槽/.test(t)) style = 'curtain_box';
+        else if (/双眼皮/.test(t)) style = 'double_eyelid';
+        else if (/灯槽|反光|回字|跌级/.test(t)) style = 'recessed_cove';
+        else if (/铝扣板|集成吊顶|蜂窝|格栅/.test(t)) style = 'grid_panel';
+        else if (/原顶|不吊顶|留白|镂空/.test(t)) style = 'open';
+        else if (/平顶|石膏板/.test(t)) style = 'flat';
+      }
+      if (dropHeight === null) {
+        const dropM = t.match(/(?:下吊|降板|吊顶高)\s*[:=+]?\s*(\d{2,3})/);
+        if (dropM) {
+          dropHeight = Math.max(40, Math.min(800, parseInt(dropM[1], 10)));
+          continue;
+        }
+        const mmM = t.match(/(?:CH|H|CL|标高)?\s*[:=+]?\s*([1234]\d{3})(?:\s*mm)?/i);
+        if (mmM) {
+          const elev = parseInt(mmM[1], 10);
+          if (elev >= 1800 && elev <= floorHeight + 100) {
+            dropHeight = Math.max(0, Math.min(900, Math.round(floorHeight - elev)));
+            continue;
+          }
+        }
+        const mM = t.match(/(?:CH|H|CL|标高)?\s*[:=+]?\s*([1234]\.\d{2,3})(?:\s*m)?/i);
+        if (mM) {
+          const elev = Math.round(parseFloat(mM[1]) * 1000);
+          if (elev >= 1800 && elev <= floorHeight + 100) {
+            dropHeight = Math.max(0, Math.min(900, Math.round(floorHeight - elev)));
+          }
+        }
+      }
+    }
+    return { roomName, style, dropHeight };
+  }
+
+  // 为指定吊顶分区按几何自动阵列推荐筒灯（用于「自动布灯」模式）
+  function zoneLights(zone) {
+    const mode = zone.lightMode;
+    if (mode === 'none' || zone.style === 'curtain_box') return [];
+    if (mode === 'cad' || (!mode && zone.lights?.length)) return zone.lights || [];
+    if (zone.style === 'open') return [];
+    const holes = zone.holes?.length ? zone.holes : ['flat', 'grid_panel'].includes(zone.style)
+      ? [] : [insetPolygon(zone.polygon, zone.edgeWidth || 360)].filter(Boolean);
+    return generateAutoDownlights(zone.polygon, holes, zone.style);
+  }
+
+  function generateAutoDownlights(poly, holes, style) {
+    if (!poly || poly.length < 3 || style === 'open' || style === 'curtain_box') return [];
+    const b = polygonBounds(poly);
+    const out = [];
+    if (holes?.length && ['double_eyelid','recessed_cove'].includes(style)) {
+      // Place lights along the perimeter instead of clipping a room-wide grid to a narrow ring.
+      for (let i = 0; i < poly.length; i++) {
+        const [x,y] = poly[i], [x2,y2] = poly[(i+1)%poly.length];
+        const length = Math.hypot(x2-x,y2-y);
+        if (length < 700) continue;
+        const count = Math.max(1, Math.round(length/1400));
+        const sign = polygonSignedArea(poly)>0 ? 1 : -1;
+        const nx = sign*(y-y2)/length, ny = sign*(x2-x)/length;
+        for (let j=0; j<count; j++) {
+          const t = (j+0.5)/count, px=x+t*(x2-x), py=y+t*(y2-y);
+          let depth=10;
+          while (depth<1000 && pointInPolygonWithHoles(px+depth*nx,py+depth*ny,poly,holes)) depth+=10;
+          const cx=roundMm(px+nx*depth/2), cy=roundMm(py+ny*depth/2);
+          if (depth<180 || out.some(l=>Math.hypot(l.cx-cx,l.cy-cy)<650)) continue;
+          if ([-60,60].every(dx=>[-60,60].every(dy=>pointInPolygonWithHoles(cx+dx,cy+dy,poly,holes)))) {
+            out.push({cx,cy,r:45,type:'downlight',auto:true});
+          }
+        }
+      }
+      return out;
+    }
+    const stepX = Math.max(1100, Math.min(1800, b.w / Math.max(2, Math.round(b.w / 1400))));
+    const stepY = Math.max(1100, Math.min(1800, b.h / Math.max(2, Math.round(b.h / 1400))));
+    const padX = Math.min(500, b.w * 0.2);
+    const padY = Math.min(500, b.h * 0.2);
+
+    const nx = Math.max(1, Math.min(5, Math.floor((b.w - padX * 2) / stepX) + 1));
+    const ny = Math.max(1, Math.min(5, Math.floor((b.h - padY * 2) / stepY) + 1));
+
+    for (let ix = 0; ix < nx; ix++) {
+      const px = nx === 1 ? b.cx : (b.minX + padX + (b.w - padX * 2) * (ix / (nx - 1)));
+      for (let iy = 0; iy < ny; iy++) {
+        const py = ny === 1 ? b.cy : (b.minY + padY + (b.h - padY * 2) * (iy / (ny - 1)));
+        if (pointInPolygonWithHoles(px, py, poly, holes)) {
+          out.push({ cx: roundMm(px), cy: roundMm(py), r: 45, type: 'downlight', auto: true });
+        }
+      }
+    }
+    return out;
+  }
+
+  function isNearWindowOpening(poly, openings) {
+    const b = polygonBounds(poly);
+    const narrow = Math.min(b.w, b.h);
+    const wide = Math.max(b.w, b.h);
+    if (narrow < 100 || narrow > 380 || wide < 600 || wide / Math.max(1, narrow) < 2.6) return false;
+    for (const op of (openings || [])) {
+      if (op.type !== 'window') continue;
+      if (op.cx >= b.minX - 280 && op.cx <= b.maxX + 280 && op.cy >= b.minY - 280 && op.cy <= b.maxY + 280) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function rasterizeLineOnCeilingGrid(cGrid, cols, rows, ox, oy, cell, x1, y1, x2, y2) {
+    let c0 = Math.floor((x1 - ox) / cell);
+    let r0 = Math.floor((y1 - oy) / cell);
+    let c1 = Math.floor((x2 - ox) / cell);
+    let r1 = Math.floor((y2 - oy) / cell);
+    const dc = Math.abs(c1 - c0), dr = Math.abs(r1 - r0);
+    const sc = c0 < c1 ? 1 : -1, sr = r0 < r1 ? 1 : -1;
+    let err = dc - dr;
+    let guard = 0;
+    while (guard++ < 20000) {
+      if (r0 >= 0 && r0 < rows && c0 >= 0 && c0 < cols) {
+        const idx = r0 * cols + c0;
+        if (cGrid[idx] === 0) cGrid[idx] = 4;
+      }
+      if (c0 === c1 && r0 === r1) break;
+      const e2 = err * 2;
+      if (e2 > -dr) { err -= dr; c0 += sc; }
+      if (e2 < dc) { err += dc; r0 += sr; }
+    }
+  }
+
+  // 从 CAD 天花分区线或房间轮廓生成统一吊顶分区数组
+  function extractCeilingZones(gridCtx, wallPolygons, openings, ceilingSegs, lightItems, textItems, floorHeight, ceilingDefaults) {
+    const defs = Object.assign({}, DEFAULT_CEILING_DEFAULTS, ceilingDefaults || {});
+    const { grid, cols, rows, ox, oy, cell } = gridCtx;
+    const hasCadCeiling = ceilingSegs && ceilingSegs.length >= 2;
+    const cGrid = new Uint8Array(grid);
+
+    if (hasCadCeiling) {
+      for (const s of ceilingSegs) {
+        rasterizeLineOnCeilingGrid(cGrid, cols, rows, ox, oy, cell, s.x1, s.y1, s.x2, s.y2);
+      }
+    }
+
+    const visited = new Uint8Array(cols * rows);
+    const queue = new Int32Array(cols * rows);
+    const rawZones = [];
+    const minZoneAreaMm2 = hasCadCeiling ? 140000 : 400000;
+
+    for (let i = 0; i < cGrid.length; i++) {
+      if (cGrid[i] !== 0 || visited[i]) continue;
+      const mask = new Uint8Array(cols * rows);
+      let qh = 0, qt = 0, count = 0;
+      visited[i] = 1; mask[i] = 1; queue[qt++] = i;
+      while (qh < qt) {
+        const idx = queue[qh++];
+        count++;
+        const r = (idx / cols) | 0;
+        const c = idx - r * cols;
+        if (c > 0 && cGrid[idx - 1] === 0 && !visited[idx - 1]) { visited[idx - 1] = 1; mask[idx - 1] = 1; queue[qt++] = idx - 1; }
+        if (c + 1 < cols && cGrid[idx + 1] === 0 && !visited[idx + 1]) { visited[idx + 1] = 1; mask[idx + 1] = 1; queue[qt++] = idx + 1; }
+        if (r > 0 && cGrid[idx - cols] === 0 && !visited[idx - cols]) { visited[idx - cols] = 1; mask[idx - cols] = 1; queue[qt++] = idx - cols; }
+        if (r + 1 < rows && cGrid[idx + cols] === 0 && !visited[idx + cols]) { visited[idx + cols] = 1; mask[idx + cols] = 1; queue[qt++] = idx + cols; }
+      }
+      if (count * cell * cell < minZoneAreaMm2) continue;
+
+      const traced = traceGridLoops(mask, cols, rows, ox, oy, cell, v => v === 1);
+      if (!traced || traced.polygon.length < 3) continue;
+
+      const snappedOuter = snapPolygonToRefSegs(traced.polygon, wallPolygons, ceilingSegs, cell * 2.2);
+      const snappedHoles = traced.holes
+        .map(h => snapPolygonToRefSegs(h, wallPolygons, ceilingSegs, cell * 2.2))
+        .filter(h => h.length >= 3 && Math.abs(polygonSignedArea(h)) >= 80000);
+
+      const finalPoly = snappedOuter.length >= 3 ? snappedOuter : traced.polygon;
+      let netAreaMm2 = Math.abs(polygonSignedArea(finalPoly));
+      for (const h of snappedHoles) netAreaMm2 -= Math.abs(polygonSignedArea(h));
+      if (netAreaMm2 < minZoneAreaMm2 * 0.7) continue;
+
+      rawZones.push({
+        polygon: finalPoly,
+        holes: snappedHoles,
+        areaM2: Math.round((netAreaMm2 / 1e6) * 100) / 100
+      });
+    }
+
+    // 判定嵌套关系（某分区是否位于另一带孔分区的内孔之中）
+    const nestedSet = new Set();
+    for (let i = 0; i < rawZones.length; i++) {
+      const b = polygonBounds(rawZones[i].polygon);
+      for (let j = 0; j < rawZones.length; j++) {
+        if (i === j || rawZones[j].holes.length === 0) continue;
+        if (rawZones[j].holes.some(h => pointInPolygon(b.cx, b.cy, h))) {
+          nestedSet.add(i);
+          break;
+        }
+      }
+    }
+
+    // 按面积从大到小排序编号
+    const indexed = rawZones.map((z, i) => ({ z, isNested: nestedSet.has(i) }));
+    indexed.sort((a, b) => b.z.areaM2 - a.z.areaM2);
+
+    const ceilings = [];
+    indexed.forEach((entry, idx) => {
+      const { polygon, holes, areaM2 } = entry.z;
+      const matchedTexts = (textItems || []).filter(t => pointInPolygonWithHoles(t.x, t.y, polygon, holes));
+      const anno = parseCeilingAnnotation(matchedTexts, floorHeight);
+
+      let style = anno.style;
+      let dropHeight = anno.dropHeight;
+
+      if (!style) {
+        if (isNearWindowOpening(polygon, openings)) {
+          style = 'curtain_box';
+        } else if (holes.length > 0) {
+          style = 'recessed_cove';
+        } else if (entry.isNested) {
+          style = 'open';
+        } else if (anno.roomName && /厨|卫/.test(anno.roomName)) {
+          style = 'grid_panel';
+        } else if (!hasCadCeiling && areaM2 >= 14) {
+          style = 'double_eyelid';
+        } else if (!hasCadCeiling && areaM2 < 6.5) {
+          style = 'grid_panel';
+        } else {
+          style = 'flat';
+        }
+      }
+
+      if (dropHeight === null) {
+        if (style === 'open') dropHeight = 0;
+        else if (style === 'curtain_box') dropHeight = 200;
+        else if (style === 'recessed_cove') dropHeight = 260;
+        else if (style === 'double_eyelid') dropHeight = 220;
+        else if (style === 'grid_panel') dropHeight = 260;
+        else dropHeight = defs.dropHeight;
+      }
+
+      // 匹配落入本分区的 CAD 灯具点位
+      const matchedLights = (lightItems || [])
+        .filter(l => pointInPolygonWithHoles(l.cx, l.cy, polygon, holes))
+        .map(l => ({
+          cx: roundMm(l.cx),
+          cy: roundMm(l.cy),
+          r: roundMm(Math.max(30, Math.min(280, l.r || 45))),
+          type: (l.r || 45) > 95 ? 'pendant' : 'downlight',
+          auto: false
+        }));
+
+      const styleSuffix = style === 'curtain_box' ? '窗帘盒'
+        : (holes.length > 0 ? '回字边吊'
+          : (entry.isNested ? '中心区' : '吊顶区'));
+      const label = anno.roomName
+        ? (hasCadCeiling && (style === 'curtain_box' || holes.length > 0 || entry.isNested) ? `${anno.roomName}·${styleSuffix}` : anno.roomName)
+        : (style === 'curtain_box' ? `窗帘盒 ${idx + 1}` : `吊顶分区 ${idx + 1}`);
+
+      ceilings.push({
+        id: `ceil_${idx + 1}`,
+        index: idx + 1,
+        label,
+        source: hasCadCeiling ? 'cad' : 'room_auto',
+        areaM2,
+        polygon,
+        holes,
+        style,
+        dropHeight,
+        edgeWidth: defs.edgeWidth,
+        eyelidStep: defs.eyelidStep,
+        coveDepth: defs.coveDepth,
+        hasLightStrip: style === 'recessed_cove',
+        lightMode: matchedLights.length > 0 ? 'cad' : (style === 'open' || style === 'curtain_box' ? 'none' : 'auto'),
+        lights: matchedLights
+      });
+    });
+
+    return ceilings;
+  }
+
+  // 在已有户型 Schema 上重建网格并叠加新上传的天花 CAD 图（或按房间重置）
+  function rebuildGridForSchema(schema) {
+    const wallPolys = (schema.wallPolygons || []).map(wp => wp.polygon);
+    return computeGridMetricsAndPolygons(wallPolys, schema.openings || [], schema.bounds)._gridCtx;
+  }
+
+  function buildAutoCeilingZonesFromSchema(schema) {
+    const gridCtx = rebuildGridForSchema(schema);
+    const wallPolys = (schema.wallPolygons || []).map(wp => wp.polygon);
+    const floorH = (schema.params && schema.params.floorHeight) || DEFAULT_PARAMS.floorHeight;
+    return extractCeilingZones(gridCtx, wallPolys, schema.openings || [], [], [], [], floorH, schema.ceilingDefaults);
+  }
+
+  function mergeCeilingCadIntoSchema(schema, rawCeilingData, ceilingSourceName) {
+    const rawSegs = rawCeilingData.segments || [];
+    const rawArcs = rawCeilingData.arcs || [];
+    const rawCircles = rawCeilingData.circles || [];
+    const rawTexts = rawCeilingData.texts || [];
+
+    // 计算天花图坐标系向当前户型的对齐平移与单位缩放
+    const structSegs = rawSegs.filter(s => {
+      const k = classifyLayer(s.layer, s.block);
+      return k === 'wall' || k === 'door' || k === 'window';
+    });
+    const ceilOnlySegs = rawSegs.filter(s => classifyLayer(s.layer, s.block) === 'ceiling');
+    const refPool = structSegs.length >= 4 ? structSegs : (ceilOnlySegs.length >= 2 ? ceilOnlySegs : rawSegs);
+    if (refPool.length === 0) {
+      throw new Error('天花图纸中未识别到有效线条，请检查是否包含 3-CLNG-PATT 或吊顶图层。');
+    }
+
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const s of refPool) {
+      minX = Math.min(minX, s.x1, s.x2); maxX = Math.max(maxX, s.x1, s.x2);
+      minY = Math.min(minY, s.y1, s.y2); maxY = Math.max(maxY, s.y1, s.y2);
+    }
+    const rawSpan = Math.max(maxX - minX, maxY - minY);
+    let unitScale = 1;
+    if (rawSpan > 0 && rawSpan < 60) unitScale = 1000;
+    else if (rawSpan >= 60 && rawSpan < 3000) unitScale = 10;
+
+    let offsetX = -minX * unitScale;
+    let offsetY = -minY * unitScale;
+    // 如果天花图没有墙体只有纯天花线，则按包围盒中心对齐当前户型室内包围盒
+    if (structSegs.length < 4 && schema.bounds) {
+      const sb = schema.bounds;
+      const curCx = (sb.minX + sb.maxX) * 0.5;
+      const curCy = (sb.minY + sb.maxY) * 0.5;
+      const rawCx = ((minX + maxX) * 0.5) * unitScale;
+      const rawCy = ((minY + maxY) * 0.5) * unitScale;
+      offsetX = curCx - rawCx;
+      offsetY = curCy - rawCy;
+    }
+
+    const ceilingSegs = [];
+    for (const s of rawSegs) {
+      const k = classifyLayer(s.layer, s.block);
+      if (k === 'ceiling' || (ceilOnlySegs.length < 2 && k === 'unknown')) {
+        ceilingSegs.push({
+          x1: s.x1 * unitScale + offsetX, y1: s.y1 * unitScale + offsetY,
+          x2: s.x2 * unitScale + offsetX, y2: s.y2 * unitScale + offsetY,
+          layer: s.layer || '0'
+        });
+      }
+    }
+    if (ceilingSegs.length < 2) {
+      throw new Error('未在图纸中检测到天花造型分区线（如 3-CLNG-PATT / 天花 / 吊顶 图层）。');
+    }
+
+    const lightItems = collectCeilingLightItems(rawCircles, rawArcs, unitScale, offsetX, offsetY);
+    const textItems = rawTexts.map(t => ({
+      x: t.x * unitScale + offsetX,
+      y: t.y * unitScale + offsetY,
+      text: t.text,
+      layer: t.layer || '0'
+    }));
+
+    const gridCtx = rebuildGridForSchema(schema);
+    const wallPolys = (schema.wallPolygons || []).map(wp => wp.polygon);
+    const floorH = (schema.params && schema.params.floorHeight) || DEFAULT_PARAMS.floorHeight;
+    const ceilings = extractCeilingZones(gridCtx, wallPolys, schema.openings || [], ceilingSegs, lightItems, textItems, floorH, schema.ceilingDefaults);
+
+    return Object.assign({}, schema, {
+      schemaVersion: '2.2',
+      ceilingSourceName: ceilingSourceName || '叠加天花图',
+      ceilings
+    });
+  }
+
+  function collectCeilingLightItems(rawCircles, rawArcs, unitScale, offsetX, offsetY) {
+    const items = [];
+    const pushIfNew = (cx, cy, r) => {
+      if (r < 18 || r > 450) return;
+      for (const ex of items) {
+        if (Math.hypot(ex.cx - cx, ex.cy - cy) < 60) return;
+      }
+      items.push({ cx, cy, r });
+    };
+    for (const c of (rawCircles || [])) {
+      if (classifyLayer(c.layer, c.block) !== 'ceiling_light') continue;
+      pushIfNew(c.cx * unitScale + offsetX, c.cy * unitScale + offsetY, c.r * unitScale);
+    }
+    for (const a of (rawArcs || [])) {
+      if (classifyLayer(a.layer, a.block) !== 'ceiling_light') continue;
+      pushIfNew(a.cx * unitScale + offsetX, a.cy * unitScale + offsetY, a.r * unitScale);
+    }
+    return items;
+  }
+
+  // ---------------- 8. 统一入口：buildHouseSchema (Schema v2.2) ----------------
   function buildHouseSchema(rawData, sourceName, paramsOverride) {
     const rawSegs = rawData.segments || [];
     const rawArcs = rawData.arcs || [];
+    const rawCircles = rawData.circles || [];
+    const rawTexts = rawData.texts || [];
     if (rawSegs.length === 0) {
       throw new Error('图纸中未解析到有效线段，请检查是否为有效 DXF 或 DWG 文件。');
     }
@@ -1167,7 +1856,10 @@
       const k = classifyLayer(s.layer, s.block);
       return k === 'wall' || k === 'door' || k === 'window';
     });
-    const boundPool = structuralSegs.length >= 4 ? structuralSegs : rawSegs.filter(s => classifyLayer(s.layer, s.block) !== 'ignore');
+    const boundPool = structuralSegs.length >= 4 ? structuralSegs : rawSegs.filter(s => {
+      const k = classifyLayer(s.layer, s.block);
+      return k !== 'ignore' && k !== 'ceiling' && k !== 'ceiling_light' && k !== 'curtain';
+    });
 
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     for (const s of boundPool) {
@@ -1180,10 +1872,10 @@
     if (rawSpan > 0 && rawSpan < 60) unitScale = 1000;
     else if (rawSpan >= 60 && rawSpan < 3000) unitScale = 10;
 
-    const wallSegs = [], unknownSegs = [], doorSegs = [], winSegs = [];
+    const wallSegs = [], unknownSegs = [], doorSegs = [], winSegs = [], ceilingSegs = [];
     for (const s of rawSegs) {
       const kind = classifyLayer(s.layer, s.block);
-      if (kind === 'ignore') continue;
+      if (kind === 'ignore' || kind === 'curtain' || kind === 'ceiling_light') continue;
       const ns = {
         x1: (s.x1 - minX) * unitScale, y1: (s.y1 - minY) * unitScale,
         x2: (s.x2 - minX) * unitScale, y2: (s.y2 - minY) * unitScale,
@@ -1192,13 +1884,14 @@
       if (kind === 'wall') wallSegs.push(ns);
       else if (kind === 'door') doorSegs.push(ns);
       else if (kind === 'window') winSegs.push(ns);
+      else if (kind === 'ceiling') ceilingSegs.push(ns);
       else unknownSegs.push(ns);
     }
 
     const doorArcs = [], allArcs = [];
     for (const a of rawArcs) {
       const kind = classifyLayer(a.layer, a.block);
-      if (kind === 'ignore') continue;
+      if (kind === 'ignore' || kind === 'ceiling' || kind === 'ceiling_light' || kind === 'curtain') continue;
       const na = {
         cx: (a.cx - minX) * unitScale, cy: (a.cy - minY) * unitScale,
         r: a.r * unitScale,
@@ -1222,7 +1915,8 @@
 
     const wallEdges = collectWallBoundaryEdges(wallPolygons);
     const doors = detectDoors(doorSegs, doorArcs, allArcs, wallEdges);
-    const windows = detectWindows(winSegs, wallEdges);
+    const projections = new Map();
+    const windows = detectWindows(winSegs, wallEdges, projections);
 
     // 统一连续编号
     const openings = [];
@@ -1255,11 +1949,36 @@
       if (!inPos && inNeg) op.outwardSign = 1;
       else if (inPos && !inNeg) op.outwardSign = -1;
       else op.outwardSign = 1;
+      const hint = projections.get(op.index);
+      if (hint && inPos !== inNeg && hint.sign === op.outwardSign && gridInfo.netArea > 0) {
+        op.windowType = 'bay';
+        op.override = { windowType: 'bay', sillHeight: 500, windowHeight: 1800, bayDepth: hint.depth };
+      }
     }
 
+    const params = Object.assign({}, DEFAULT_PARAMS, paramsOverride || {});
+    const lightItems = collectCeilingLightItems(rawCircles, rawArcs, unitScale, -minX * unitScale, -minY * unitScale);
+    const textItems = rawTexts.map(t => ({
+      x: (t.x - minX) * unitScale,
+      y: (t.y - minY) * unitScale,
+      text: t.text,
+      layer: t.layer || '0'
+    }));
+    const ceilings = extractCeilingZones(
+      gridInfo._gridCtx,
+      wallPolygons,
+      openings,
+      ceilingSegs,
+      lightItems,
+      textItems,
+      params.floorHeight,
+      DEFAULT_CEILING_DEFAULTS
+    );
+
     return {
-      schemaVersion: '2.1',
+      schemaVersion: '2.2',
       sourceName: sourceName || '未命名户型',
+      ceilingSourceName: ceilingSegs.length >= 2 ? (sourceName || '同图天花层') : '',
       unit: 'mm',
       bounds,
       origin: { x: roundMm(minX * unitScale), y: roundMm(minY * unitScale) },
@@ -1267,19 +1986,28 @@
         grossArea: gridInfo.grossArea,
         netArea: gridInfo.netArea
       },
-      params: Object.assign({}, DEFAULT_PARAMS, paramsOverride || {}),
+      params,
+      ceilingDefaults: Object.assign({}, DEFAULT_CEILING_DEFAULTS),
       wallPolygons: wallPolygons.map((poly, idx) => ({ id: `wpoly_${idx + 1}`, polygon: poly })),
       walls: [], // 兼容保留字段，v2 几何全由 wallPolygons + openings 精确驱动
       openings,
       rooms: gridInfo.rooms,
-      outerPolygon: gridInfo.outerPolygon
+      outerPolygon: gridInfo.outerPolygon,
+      ceilings
     };
   }
 
   return {
     DEFAULT_PARAMS,
+    DEFAULT_CEILING_DEFAULTS,
     classifyLayer,
     extractFromDxfText,
+    insetPolygon,
+    generateAutoDownlights,
+    zoneLights,
+    footprintArea,
+    buildAutoCeilingZonesFromSchema,
+    mergeCeilingCadIntoSchema,
     parseDxfToHouseSchema: (text, name, params) => buildHouseSchema(extractFromDxfText(text), name, params),
     parseRawSegmentsToHouseSchema: (raw, name, params) => buildHouseSchema(raw, name, params)
   };

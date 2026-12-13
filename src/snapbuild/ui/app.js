@@ -145,7 +145,7 @@
     const winCount = state.schema.openings.filter(o => o.type === 'window').length;
     const cCount = (state.schema.ceilings && state.schema.ceilings.length) || 0;
     const area = grossArea && netArea ? `外轮廓 ${grossArea.toFixed(2)} ㎡ · 室内约 ${netArea.toFixed(2)} ㎡` : '未识别到封闭空间，请核对墙线';
-    dom.metricsBar.textContent = `${area}（${wCount}墙块 / ${dCount}门 / ${winCount}窗 / ${cCount}吊顶区）`;
+    dom.metricsBar.textContent = `${area}（${wCount}墙块 / ${dCount}门 / ${winCount}窗段 / ${cCount}吊顶区）`;
   }
 
   function updateModeUI() {
@@ -692,6 +692,7 @@
     if (!raw) return;
     try {
       const cached = JSON.parse(raw);
+      if (!cached.metrics?.netArea) { setStatus('上次图纸未闭合，请重新上传原始 CAD 图纸进行识别', 'error'); return; }
       loadSchemaIntoWorkspace(cached, { mode: 'create', saveCache: false });
       setStatus(`已恢复上次图纸：${cached.sourceName}`, 'ok');
     } catch (e) {

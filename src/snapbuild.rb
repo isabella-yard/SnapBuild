@@ -7,7 +7,7 @@ require 'extensions'
 module SnapBuild
   PLUGIN_ID   = 'snapbuild'.freeze
   PLUGIN_NAME = '秒筑 SnapBuild'.freeze
-  VERSION     = '0.4.1'.freeze
+  VERSION     = '0.4.2'.freeze
   ROOT_DIR    = File.expand_path('snapbuild', __dir__)
 
   unless file_loaded?(__FILE__)

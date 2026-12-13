@@ -9,11 +9,11 @@
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
-    module.exports = factory();
+    module.exports = factory(require('./cad_openings.js'));
   } else {
-    root.SnapBuildTopology = factory();
+    root.SnapBuildTopology = factory(root.SnapBuildOpenings);
   }
-})(typeof self !== 'undefined' ? self : this, function () {
+})(typeof self !== 'undefined' ? self : this, function (cadOpenings) {
   'use strict';
 
   const DEFAULT_PARAMS = {
@@ -880,6 +880,8 @@
   // Look for a front pane with two returns, anchored to the same wall opening.
   function projectedWindow(grp, wallEdges, ang, tMin, tMax, nMin, nMax) {
     if (nMax - nMin < 250) return null;
+    const splayed = cadOpenings.splayedBay(grp, wallEdges, ang);
+    if (splayed) return splayed;
     const ux = Math.cos(ang), uy = Math.sin(ang), t = (tMin+tMax)/2;
     const lines = grp.map(({s}) => {
       const a = s.x1*ux+s.y1*uy, b = s.x2*ux+s.y2*uy;
@@ -900,7 +902,7 @@
     return null;
   }
 
-  function detectWindows(winSegs, wallEdges, projections) {
+  function detectWindows(winSegs, wallEdges, projections, doors) {
     const windows = [];
     const items = winSegs
       .filter(s => Math.hypot(s.x2 - s.x1, s.y2 - s.y1) >= 20)
@@ -910,6 +912,21 @@
         box: { minX: Math.min(s.x1, s.x2), maxX: Math.max(s.x1, s.x2), minY: Math.min(s.y1, s.y2), maxY: Math.max(s.y1, s.y2) }
       }));
 
+    // Some importers keep coincident jamb lines only on the wall layer.
+    // Link the sill to the angled return only across that exact jamb.
+    for (const e of wallEdges) {
+      if (e.len < 80 || e.len > 420) continue;
+      const ends = [[e.x1,e.y1],[e.x2,e.y2]];
+      const links = ends.map(([x,y]) => items.filter(({s}) =>
+        Math.hypot(x-s.x1,y-s.y1)<2 || Math.hypot(x-s.x2,y-s.y2)<2));
+      if (links.some(group => !group.length) || links[0].some(it => links[1].includes(it))) continue;
+      if (!links.flat().some(({s}) => {
+        const diff = angleDiff(e.ang, normAngle(s.x2-s.x1,s.y2-s.y1));
+        return diff>0.15 && diff<1.4;
+      })) continue;
+      items.push({s:e, len:e.len, box:{minX:Math.min(e.x1,e.x2),maxX:Math.max(e.x1,e.x2),
+        minY:Math.min(e.y1,e.y2),maxY:Math.max(e.y1,e.y2)}});
+    }
     const clusters = clusterBoxes(items, 125);
     for (const grp of clusters) {
       // 按最长窗框线确定窗户主方向
@@ -930,6 +947,19 @@
         }
       }
 
+      // A shared door/window partition can lose its outer rail on DWG import.
+      if (grp.length === 3 && nMax - nMin >= 40 && grp.every(it => Math.abs(it.len - (tMax-tMin)) < 2)) {
+        for (const door of doors) {
+          if (angleDiff(ang, door.angle) > 0.001) continue;
+          const t = door.cx * ux + door.cy * uy, n = door.cx * nx + door.cy * ny;
+          if (Math.min(Math.abs(t + door.width/2 - tMin), Math.abs(t - door.width/2 - tMax)) > 2) continue;
+          if (Math.abs((nMax-nMin)*1.5 - door.thickness) > 2) continue;
+          if (Math.min(Math.abs(n-door.thickness/2-nMin), Math.abs(n+door.thickness/2-nMax)) > 2) continue;
+          nMin = n - door.thickness/2;
+          nMax = n + door.thickness/2;
+          break;
+        }
+      }
       const rawWidth = tMax - tMin;
       const rawThick = Math.max(100, Math.min(400, nMax - nMin));
       if (rawWidth < 350 || rawWidth > 6000) continue;
@@ -1888,7 +1918,7 @@
       else unknownSegs.push(ns);
     }
 
-    const doorArcs = [], allArcs = [];
+    const doorArcs = [], allArcs = [], windowArcs = [];
     for (const a of rawArcs) {
       const kind = classifyLayer(a.layer, a.block);
       if (kind === 'ignore' || kind === 'ceiling' || kind === 'ceiling_light' || kind === 'curtain') continue;
@@ -1898,11 +1928,12 @@
         startAngle: a.startAngle, endAngle: a.endAngle,
         layer: a.layer || '0'
       };
-      allArcs.push(na);
+      if (kind === 'window') windowArcs.push(na);
+      else allArcs.push(na);
       if (kind === 'door') doorArcs.push(na);
     }
 
-    const candidateWallSegs = wallSegs.length >= 4 ? wallSegs : wallSegs.concat(unknownSegs);
+    const candidateWallSegs = wallSegs.length >= 4 ? cadOpenings.restoreWallEdges(wallSegs, unknownSegs) : wallSegs.concat(unknownSegs);
 
     // 优先走闭合多边形直拉（零交叉、零细缝、零漏短墙）
     let wallPolygons = extractWallPolygons(candidateWallSegs);
@@ -1915,8 +1946,14 @@
 
     const wallEdges = collectWallBoundaryEdges(wallPolygons);
     const doors = detectDoors(doorSegs, doorArcs, allArcs, wallEdges);
+    cadOpenings.pairedDoors(doorSegs, doors, candidateWallSegs);
+    cadOpenings.addPartitions(doors, candidateWallSegs, wallPolygons, pointInPolygon);
     const projections = new Map();
-    const windows = detectWindows(winSegs, wallEdges, projections);
+    const rounded = cadOpenings.roundedWindows(winSegs, windowArcs);
+    const windows = detectWindows(rounded.lines, wallEdges, projections, doors);
+    for (const run of rounded.runs) {
+      windows.push({type:'window', windowType:'normal', ...run, outwardSign:1, override:{}});
+    }
 
     // 统一连续编号
     const openings = [];

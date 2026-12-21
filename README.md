@@ -2,6 +2,12 @@
 
 面向 **SketchUp 2027 Pro** 的纯本地 **0 Token** CAD 参数化户型与吊顶建模插件。上传 `.dxf` / `.dwg` 平面图或天花布置图，内置离线 Three.js 实时预览并按地面外轮廓计算投影面积并估算室内净面积，支持全局参数调整、单体门窗覆盖、普通窗 / 落地窗 / 飘窗三窗型混搭、CAD 吊顶分区识别（`3-CLNG-PATT` / `3-CLNG-LIGHT`）与 6 种参数化吊顶造型、黑线框跟鼠落位与选中组件原地回溯修改。
 
+## v0.4.3 使用说明
+
+- 修复门窗混合图层（如 `DS-门窗`、`DOOR_WIN`）误将 `WINDOW_` 窗图块识别成门的问题；混合层优先按明确图块名分流，含门弧图块仍按门处理。
+- 修复 `clean_coplanar_edges!` 在 SketchUp 默认角度容差下误删微斜墙边（如 0.7 mm 偏差）导致「清理墙体后未形成封闭实体」的问题。
+- 升级后请关闭并重开秒筑面板，重新上传原始 CAD 图纸。
+
 ## v0.4.2 使用说明
 
 - 门图层支持没有开启圆弧的双线门洞。窗图层上的圆弧不再误判为门。与窄门相连的单线隔断可按门框厚度补齐。
@@ -27,7 +33,7 @@
 
 ```text
 src/
-├── snapbuild.rb              # SketchUp Extension 注册入口 (v0.4.2)
+├── snapbuild.rb              # SketchUp Extension 注册入口 (v0.4.3)
 └── snapbuild/
     ├── main.rb               # 工具栏、菜单、开发热重载与选中监听
     ├── dialog.rb             # UI::HtmlDialog 与 JS/Ruby 双向 RPC
@@ -49,7 +55,7 @@ tests/
 
 ## 快速安装与使用
 
-1. **安装插件**：从 [GitHub Releases](https://github.com/isabella-yard/SnapBuild/releases/latest) 下载 `SnapBuild_v0.4.2.rbz`（或在本地运行 `powershell -ExecutionPolicy Bypass -File scripts/pack_rbz.ps1` 自行打包），在 SketchUp 2027 中打开 `窗口 → 扩展程序管理器 → 安装扩展程序`。
+1. **安装插件**：从 [GitHub Releases](https://github.com/isabella-yard/SnapBuild/releases/latest) 下载 `SnapBuild_v0.4.3.rbz`（或在本地运行 `powershell -ExecutionPolicy Bypass -File scripts/pack_rbz.ps1` 自行打包），在 SketchUp 2027 中打开 `窗口 → 扩展程序管理器 → 安装扩展程序`。
 2. **打开面板**：点击工具栏上的 **「秒筑 · 参数建模」** 图标（或菜单 `扩展程序 → 秒筑 SnapBuild`）。
 3. **上传并调参**：点「加载内置测试户型快速体验」或上传自己的 `.dxf / .dwg`，拖动左侧 5 项滑块实时调高，点击三维预览中的门窗可单独改高度或切换普通窗 / 落地窗 / 飘窗。
 4. **载入与回溯**：按 `Ctrl+Enter` 或点「载入」，在 SU 模型中左键落位；隐藏 `天花`、`吊顶造型` 和 `灯具` 标记即可俯视室内；再次单击选中户型组件即可回溯修改并原地更新。

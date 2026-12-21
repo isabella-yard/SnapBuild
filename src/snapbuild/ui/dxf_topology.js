@@ -50,10 +50,19 @@
     if (CURTAIN_LAYER_RE.test(raw)) return 'curtain';
     if (IGNORE_LAYER_RE.test(raw)) return 'ignore';
     if (WALL_LAYER_RE.test(raw)) return 'wall';
-    if (DOOR_LAYER_RE.test(raw)) return 'door';
-    if (WINDOW_LAYER_RE.test(raw)) return 'window';
-    if (DOOR_LAYER_RE.test(blk)) return 'door';
-    if (WINDOW_LAYER_RE.test(blk)) return 'window';
+    const rawDoor = DOOR_LAYER_RE.test(raw);
+    const rawWin = WINDOW_LAYER_RE.test(raw);
+    const blkDoor = DOOR_LAYER_RE.test(blk);
+    const blkWin = WINDOW_LAYER_RE.test(blk);
+    if (rawDoor && rawWin) {
+      if (blkWin && !blkDoor) return 'window';
+      if (blkDoor && !blkWin) return 'door';
+      return 'door';
+    }
+    if (rawDoor) return 'door';
+    if (rawWin) return 'window';
+    if (blkDoor) return 'door';
+    if (blkWin) return 'window';
     return 'unknown';
   }
 

@@ -566,7 +566,9 @@ module SnapBuild
         next unless edge.faces.length == 2
 
         f1, f2 = edge.faces
-        next unless f1.normal.parallel?(f2.normal) && f1.normal.samedirection?(f2.normal)
+        next unless f1.normal.dot(f2.normal) > 0.9999999
+        plane = f1.plane
+        next unless f2.vertices.all? { |v| v.position.distance_to_plane(plane) < 1e-4 }
 
         to_erase << edge
       end

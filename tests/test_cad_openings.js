@@ -68,3 +68,9 @@ test('a three-rail window inherits its missing edge from an adjacent door',()=>{
   const w=parse([...shell(),...lines]).openings.find(o=>o.type==='window');
   assert.equal(w.cy,1850);
 });
+test('mixed door-window layer honors explicit block names',()=>{
+  assert.equal(t.classifyLayer('DS-门窗','WINDOW_abc#5'),'window');
+  assert.equal(t.classifyLayer('DS-门窗','DOOR_xyz#5'),'door');
+  assert.equal(t.classifyLayer('DS-门窗','LEGEND_123#5'),'door');
+  assert.equal(t.classifyLayer('DOOR_WIN','WINDOW_1'),'window');
+});
